@@ -44,6 +44,8 @@ type Client = {
   about?: string;
   /** Short RQ resonance read for the popup. */
   rq?: string;
+  /** Instagram followership, creators only. Shown when we have a figure. */
+  ig?: string;
   /** Client logo shown in the card's disc — falls back to a monogram. */
   logo?: string;
   /** Set when the logo is white/light — gives the disc a dark backing so
@@ -273,6 +275,23 @@ const ROSTER: Client[] = [
       "A show that sits with artists and thinkers to explore how beauty, belief, and everyday life inform one another — unhurried, human, and curious.",
     rq: "Resonates with reflective, arts-and-ideas audiences; fits brands with a point of view and a love of the made thing.",
   },
+  {
+    kind: "creator",
+    name: "Tara Sun",
+    slug: "tara-sun",
+    ig: "1.2M",
+    blurb: "Truth Talks with Tara — knowing, loving, and living God’s Word.",
+    about:
+      "Tara Sun hosts Truth Talks with Tara, biblical conversations that stay close to Scripture and to everyday life.",
+  },
+  {
+    kind: "creator",
+    name: "Life Giving Pages",
+    slug: "life-giving-pages",
+    blurb: "Book recommendations and family discipleship with Jessica Hadden.",
+    about:
+      "Jessica Hadden and Life Giving Pages help families connect the gospel to the books they read aloud together.",
+  },
 ];
 
 /** Mike's priority hierarchy (2026-08-17) mapped to the carousel's
@@ -297,6 +316,8 @@ const DISPLAY_ORDER = [
   "triptych", // #11 · behind
   "readmio", // (not on Mike's list) · behind
   "hutchmoot", // (not on Mike's list) · behind
+  "tara-sun", // behind
+  "life-giving-pages", // behind
   "the-pivot", // #5 · furthest left
   "etkin-designs", // #3 · left of centre
 ];
@@ -453,6 +474,11 @@ export function RosterCarousel() {
                 {client.blurb && (
                   <span className={styles.cardBlurb}>{client.blurb}</span>
                 )}
+                {client.kind === "creator" && client.ig && (
+                  <span className={styles.cardStat}>
+                    Instagram · {client.ig}
+                  </span>
+                )}
                 {client.xqCode && (
                   <span className={styles.cardFootnote}>
                     XQ &middot; {ARCHETYPES[client.xqCode].name}
@@ -566,6 +592,9 @@ export function RosterCarousel() {
             <h3 className={styles.profileName}>{selected.name}</h3>
             {selected.blurb && (
               <p className={styles.profileBlurb}>{selected.blurb}</p>
+            )}
+            {selected.kind === "creator" && selected.ig && (
+              <p className={styles.profileStat}>Instagram · {selected.ig}</p>
             )}
             {selected.about && (
               <p className={styles.profileAbout}>{selected.about}</p>

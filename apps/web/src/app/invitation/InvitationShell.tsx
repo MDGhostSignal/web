@@ -14,6 +14,7 @@ import { SplitLinesReveal } from "@/motion/SplitLinesReveal";
 import { navLinks } from "@/lib/nav";
 
 import { HeroBackgroundVideo } from "./HeroBackgroundVideo";
+import { CURRENT_ROOMS } from "./invitationShared";
 import { RosterCarousel } from "./RosterCarousel";
 import styles from "./page.module.css";
 
@@ -117,6 +118,21 @@ export function InvitationShell({ features, quote, founders }: Props) {
               </ScrollFadeUp>
             ))}
           </div>
+        </Container>
+      </Section>
+
+      <Section className={styles.roomsSection}>
+        <Container className={styles.about}>
+          <ScrollFadeUp index={0} duration={1.6}>
+            <p className={styles.eyebrow}>Our Current Rooms</p>
+          </ScrollFadeUp>
+          <ul className={styles.roomsGrid}>
+            {CURRENT_ROOMS.map((room) => (
+              <li key={room} className={styles.roomCard}>
+                {room}
+              </li>
+            ))}
+          </ul>
         </Container>
       </Section>
 

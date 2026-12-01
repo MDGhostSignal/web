@@ -129,8 +129,30 @@
 
 /* --- What this is ------------------------------------------------- */
 
-.aboutSection {
+.aboutSection,
+.roomsSection {
   padding: calc(var(--gs-n-80) * var(--gs-px)) var(--edge-pad);
+}
+
+.roomsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(var(--gs-n-16) * var(--gs-px));
+  margin: calc(var(--gs-n-24) * var(--gs-px)) 0 0;
+  padding: 0;
+  width: 100%;
+  list-style: none;
+}
+
+.roomCard {
+  padding: calc(var(--gs-n-20) * var(--gs-px)) calc(var(--gs-n-16) * var(--gs-px));
+  border: 1px solid var(--gs-border);
+  border-radius: calc(var(--gs-n-16) * var(--gs-px));
+  background: var(--gs-background);
+  font-size: var(--gs-text-sm-size);
+  font-weight: var(--gs-font-weight-bold, 700);
+  line-height: 1.35;
+  text-align: center;
 }
 
 .about {
@@ -582,6 +604,16 @@
   font-size: var(--gs-text-sm-size);
   line-height: 1.6;
   color: var(--gs-muted-foreground);
+}
+
+.cardStat,
+.profileStat {
+  margin-top: calc(var(--gs-n-8) * var(--gs-px));
+  font-size: var(--gs-text-xs-size);
+  font-weight: var(--gs-font-weight-bold, 700);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pk-accent);
 }
 
 .cardFootnote {
@@ -1127,6 +1159,10 @@
 /* --- Responsive --------------------------------------------------- */
 
 @media (max-width: 1080px) {
+  .roomsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
   .deck {
     --shift-1: 150px;
     --shift-2: 270px;
@@ -1140,7 +1176,8 @@
     --shift-2: 210px;
   }
 
-  .featuresGrid {
+  .featuresGrid,
+  .roomsGrid {
     grid-template-columns: 1fr;
   }
 
@@ -1190,6 +1227,7 @@
   }
 
   .aboutSection,
+  .roomsSection,
   .rosterSection {
     padding: calc(var(--gs-n-56) * var(--gs-px)) var(--edge-pad);
   }
