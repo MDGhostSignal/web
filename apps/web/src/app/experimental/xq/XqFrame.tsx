@@ -4,9 +4,15 @@ import { navLinks } from "@/lib/nav";
 
 import styles from "./xq.module.css";
 
-export function XqFrame({ children }: { children: React.ReactNode }) {
+export function XqFrame({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <main className={styles.page}>
+    <main className={className ? `${styles.page} ${className}` : styles.page}>
       <SiteHeader links={navLinks} />
       {children}
       <Footer />

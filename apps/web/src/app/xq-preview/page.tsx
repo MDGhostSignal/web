@@ -5,17 +5,21 @@ import { XqFrame } from "@/app/experimental/xq/XqFrame";
 import xq from "@/app/experimental/xq/xq.module.css";
 
 import { NotifyForm } from "./NotifyForm";
+import { ReformerBackdrop } from "./ReformerBackdrop";
 import { PairingIcons } from "./PairingIcons";
 import { PreviewMap } from "./PreviewMap";
 import styles from "./page.module.css";
 
 export default function XqPreviewPage() {
   return (
-    <XqFrame>
+    <XqFrame className={styles.pageGround}>
+      <div className={styles.reformerPage}>
+      <ReformerBackdrop />
       <Section className={xq.landHero}>
         <Container className={xq.bandCopy}>
           <p className={xq.kicker}>GHOSTSignal · XQ</p>
           <h1 className={xq.h1}>{XQ_LANDING.headline}</h1>
+          <h2 className={xq.h2}>Under Construction.</h2>
           <p className={xq.lede}>
             One analysis, in two parts. Part One names the values your company already
             holds. Part Two shows the kind of partner you are.
@@ -71,6 +75,7 @@ export default function XqPreviewPage() {
           <NotifyForm />
         </Container>
       </Section>
+      </div>
     </XqFrame>
   );
 }
