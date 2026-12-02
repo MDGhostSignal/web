@@ -14,7 +14,7 @@ import { SplitLinesReveal } from "@/motion/SplitLinesReveal";
 import { navLinks } from "@/lib/nav";
 
 import { HeroBackgroundVideo } from "./HeroBackgroundVideo";
-import { CURRENT_ROOMS } from "./invitationShared";
+import { ProofPairs } from "./ProofPairs";
 import { RosterCarousel } from "./RosterCarousel";
 import styles from "./page.module.css";
 
@@ -121,18 +121,44 @@ export function InvitationShell({ features, quote, founders }: Props) {
         </Container>
       </Section>
 
-      <Section className={styles.roomsSection}>
+      <Section className={styles.proofSection}>
         <Container className={styles.about}>
           <ScrollFadeUp index={0} duration={1.6}>
-            <p className={styles.eyebrow}>Our Current Rooms</p>
+            <p className={styles.eyebrow}>Proof</p>
           </ScrollFadeUp>
-          <ul className={styles.roomsGrid}>
-            {CURRENT_ROOMS.map((room) => (
-              <li key={room} className={styles.roomCard}>
-                {room}
-              </li>
-            ))}
-          </ul>
+          <ScrollFadeUp index={1} duration={1.6}>
+            <h2 className={styles.sectionTitle}>What the work has done</h2>
+          </ScrollFadeUp>
+          <div className={styles.featuresGrid}>
+            <article className={styles.featureCard}>
+              <div className={styles.featureMorse} aria-hidden="true" />
+              <h3 className={styles.featureTitle}>The right people show up</h3>
+              <p className={styles.featureBody}>
+                Verified clicks and first-time buyers from audiences that already trust the
+                host, not recycled ad-network traffic.
+              </p>
+            </article>
+            <article className={styles.featureCard}>
+              <div className={styles.featureMorse} aria-hidden="true" />
+              <h3 className={styles.featureTitle}>Brands come back</h3>
+              <p className={styles.featureBody}>
+                Nobody spends twice on a channel that disappointed them. Early partners are
+                already re-booking.
+              </p>
+            </article>
+            <article className={styles.featureCard}>
+              <div className={styles.featureMorse} aria-hidden="true" />
+              <h3 className={styles.featureTitle}>We tell you what missed</h3>
+              <p className={styles.featureBody}>
+                When a placement underperforms, we don&apos;t hide it in a deck. We look at
+                why together, tighten the fit, and run the next one smarter.
+              </p>
+            </article>
+          </div>
+          <p className={styles.proofCloser}>
+            We are early. We are growing. We are learning.
+          </p>
+          <ProofPairs />
         </Container>
       </Section>
 
@@ -230,9 +256,9 @@ export function InvitationShell({ features, quote, founders }: Props) {
             </ScrollFadeUp>
             <ScrollFadeUp index={2} duration={1.6}>
               <p className={styles.snowdriftBody}>
-                Snowdrift is a <BrandedGhostSignal variant="light" />{" "}
-                transmission &mdash; thoughts for a community of world
-                makers.
+                While you are here, check out Snowdrift, where we gather thoughts
+                and insights for a community of worldmakers. Join us and be part
+                of a bright future.
               </p>
             </ScrollFadeUp>
             <ScrollFadeUp index={3} duration={1.6}>

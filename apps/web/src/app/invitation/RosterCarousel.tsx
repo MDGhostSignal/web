@@ -30,7 +30,7 @@ import styles from "./page.module.css";
  * path is set, the card falls back to a monogram + tinted tone.
  */
 
-type Client = {
+export type Client = {
   kind: "brand" | "creator";
   name: string;
   /** Stable id — matches the CRM member + the asset filenames. */
@@ -44,8 +44,8 @@ type Client = {
   about?: string;
   /** Short RQ resonance read for the popup. */
   rq?: string;
-  /** Instagram followership, creators only. Shown when we have a figure. */
-  ig?: string;
+  /** Estimated audience per month. No platform named. */
+  monthly?: string;
   /** Client logo shown in the card's disc — falls back to a monogram. */
   logo?: string;
   /** Set when the logo is white/light — gives the disc a dark backing so
@@ -66,7 +66,7 @@ type Client = {
  *  below stays readable. Shared by card + popup. A `gradient` wins over
  *  an image; with neither, returns a soft tone wash so the top section
  *  still reads. */
-function bannerBackground(
+export function bannerBackground(
   banner?: string,
   gradient?: string,
   position?: string,
@@ -90,7 +90,7 @@ function bannerBackground(
 /** Logo fill for the card/popup disc. Empty logo → undefined so the CSS
  *  `--pk-soft` background + monogram letter show instead. `dark` gives a
  *  dark backing so white/light logos stay visible. */
-function logoBackground(
+export function logoBackground(
   logo?: string,
   dark?: boolean,
 ): React.CSSProperties | undefined {
@@ -113,6 +113,7 @@ const ROSTER: Client[] = [
     slug: "biblical-mind",
     logo: `${ASSETS}/biblical-mind-logo.jpg`,
     banner: `${ASSETS}/biblical-mind-bg.png`,
+    monthly: "~20k / mo",
     xqCode: "C-P-C",
     blurb: "Serious, accessible conversations about Scripture and the life of the mind.",
     about:
@@ -139,6 +140,7 @@ const ROSTER: Client[] = [
     banner: `${ASSETS}/unseriously-bg.jpg`,
     // Portrait — anchor the top so her face isn't cropped off.
     bannerPosition: "center top",
+    monthly: "~14k / mo",
     xqCode: "X-P-L",
     blurb: "Faith, motherhood, and the holy permission to laugh at all of it.",
     about:
@@ -164,6 +166,7 @@ const ROSTER: Client[] = [
     slug: "sunshine-in-my-nest",
     logo: `${ASSETS}/sunshine-in-my-nest-logo.png`,
     banner: `${ASSETS}/sunshine-in-my-nest-bg.png`,
+    monthly: "~30k / mo",
     xqCode: "C-P-L",
     blurb: "Homemaking, motherhood, and beauty in the ordinary day.",
     about:
@@ -175,10 +178,7 @@ const ROSTER: Client[] = [
     name: "MatchGrant",
     slug: "matchgrant",
     logo: `${ASSETS}/matchgrant-logo.webp`,
-    // Pulled from the "mg" mark's own palette — blue → magenta → red →
-    // gold → sky, echoing its playful multicolor identity.
-    bannerGradient:
-      "linear-gradient(120deg, #123fc9 0%, #d81f9a 26%, #f5333a 46%, #ffc23c 68%, #17a9e8 100%)",
+    banner: `${ASSETS}/matchgrant-bg.png`,
     xqCode: "C-S-L",
     blurb: "Turning generosity into infrastructure — matching gifts that multiply impact.",
     about:
@@ -194,6 +194,7 @@ const ROSTER: Client[] = [
     // andrewosenga.com, fitting the show's creativity-and-change theme.
     logo: `${ASSETS}/the-pivot-logo.jpg`,
     banner: `${ASSETS}/the-pivot-bg.webp`,
+    monthly: "~2k / mo",
     xqCode: "X-P-L",
     blurb: "Honest conversations about creativity, change, and starting over.",
     about:
@@ -218,6 +219,7 @@ const ROSTER: Client[] = [
     slug: "rabbit-room",
     logo: `${ASSETS}/rabbit-room-logo.png`,
     banner: `${ASSETS}/rabbit-room-bg.png`,
+    monthly: "~60k / mo",
     xqCode: "C-S-C",
     blurb: "Art, story, and community in the tradition of the Inklings.",
     about:
@@ -240,11 +242,11 @@ const ROSTER: Client[] = [
     kind: "creator",
     name: "The Habit",
     slug: "the-habit",
-    // Logo = the official "The Habit Podcast" cover art (Apple
-    // Podcasts / Rabbit Room). Banner = a sage wash sampled from it.
+    // Logo = official podcast cover. Banner = Jonathan Rogers on thehabit.co.
     logo: `${ASSETS}/the-habit-logo.jpg`,
-    bannerGradient:
-      "linear-gradient(135deg, #a7b79c 0%, #6f8468 100%)",
+    banner: `${ASSETS}/the-habit-bg.jpg`,
+    bannerPosition: "center top",
+    monthly: "~20k / mo",
     xqCode: "C-P-C",
     blurb: "A podcast about writing, craft, and the discipline of making things.",
     about:
@@ -257,6 +259,7 @@ const ROSTER: Client[] = [
     slug: "hutchmoot",
     logo: `${ASSETS}/hutchmoot-logo.png`,
     banner: `${ASSETS}/hutchmoot-bg.avif`,
+    monthly: "~60k / mo",
     xqCode: "C-P-L",
     blurb: "Conversations from the Rabbit Room's gathering of art, faith, and friendship.",
     about:
@@ -279,7 +282,10 @@ const ROSTER: Client[] = [
     kind: "creator",
     name: "Tara Sun",
     slug: "tara-sun",
-    ig: "1.2M",
+    logo: `${ASSETS}/tara-sun-logo.jpg`,
+    banner: `${ASSETS}/tara-sun-bg.jpg`,
+    bannerPosition: "72% 42%",
+    monthly: "~130k / mo",
     blurb: "Truth Talks with Tara — knowing, loving, and living God’s Word.",
     about:
       "Tara Sun hosts Truth Talks with Tara, biblical conversations that stay close to Scripture and to everyday life.",
@@ -288,6 +294,10 @@ const ROSTER: Client[] = [
     kind: "creator",
     name: "Life Giving Pages",
     slug: "life-giving-pages",
+    logo: `${ASSETS}/life-giving-pages-logo.jpg`,
+    banner: `${ASSETS}/life-giving-pages-bg.jpg`,
+    bannerPosition: "78% 28%",
+    monthly: "~80k / mo",
     blurb: "Book recommendations and family discipleship with Jessica Hadden.",
     about:
       "Jessica Hadden and Life Giving Pages help families connect the gospel to the books they read aloud together.",
@@ -331,6 +341,10 @@ const ORDERED_ROSTER: Client[] = [...ROSTER].sort(
 function firstSentence(text: string): string {
   const i = text.indexOf(". ");
   return i === -1 ? text : text.slice(0, i + 1);
+}
+
+export function rosterBySlug(slug: string): Client | undefined {
+  return ROSTER.find((client) => client.slug === slug);
 }
 
 const KIND_LABEL: Record<Client["kind"], string> = {
@@ -474,10 +488,8 @@ export function RosterCarousel() {
                 {client.blurb && (
                   <span className={styles.cardBlurb}>{client.blurb}</span>
                 )}
-                {client.kind === "creator" && client.ig && (
-                  <span className={styles.cardStat}>
-                    Instagram · {client.ig}
-                  </span>
+                {client.kind === "creator" && client.monthly && (
+                  <span className={styles.cardStat}>{client.monthly}</span>
                 )}
                 {client.xqCode && (
                   <span className={styles.cardFootnote}>
@@ -593,8 +605,8 @@ export function RosterCarousel() {
             {selected.blurb && (
               <p className={styles.profileBlurb}>{selected.blurb}</p>
             )}
-            {selected.kind === "creator" && selected.ig && (
-              <p className={styles.profileStat}>Instagram · {selected.ig}</p>
+            {selected.kind === "creator" && selected.monthly && (
+              <p className={styles.profileStat}>{selected.monthly}</p>
             )}
             {selected.about && (
               <p className={styles.profileAbout}>{selected.about}</p>

@@ -21,7 +21,7 @@ const FEATURES = [
       "Podcasting gives your brand an intimate voice, turning passive listeners into active participants. With host-read podcast ads driving 70% brand recall (double social banners), it is an effective, relational way to speak to an engaged audience.",
   },
   {
-    title: "World-Making Membership",
+    title: "World-Making Community",
     description:
       "Join a community of values-aware creators and brands who understand they are making the world through their work. GHOSTSignal handles matching tech, contracts, campaigns, and reporting — giving you network-wide resonance and reach without the hassle of individual deals.",
   },

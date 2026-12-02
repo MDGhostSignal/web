@@ -25,7 +25,7 @@ const FEATURES = [
       "We understand that your voice, and the trust relationship with your listening community is everything. We connect you with brands you can be proud of. Nobel laureate economist Daron Acemoglu demonstrates that value alignment builds trust — allowing you to generate meaningful revenue while protecting and deepening the connection you have built with your audience.",
   },
   {
-    title: "World-Making Membership",
+    title: "World-Making Community",
     description:
       "Join a community of values-aware creators and brands who understand they are making the world through their work.",
   },

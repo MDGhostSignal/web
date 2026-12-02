@@ -1,19 +1,5 @@
 import type { InvitationFounder } from "./InvitationShell";
 
-/** Creator rooms on both invitation pages, in carousel order. */
-export const CURRENT_ROOMS = [
-  "The Rabbit Room",
-  "The Biblical Mind",
-  "Sunshine In My Nest",
-  "The Habit",
-  "Unseriously with Holly Mackle",
-  "Triptych Conversations",
-  "The Hutchmoot Podcast",
-  "Tara Sun",
-  "Life Giving Pages",
-  "The Pivot",
-] as const;
-
 /** Shared co-founder bios for both invitation audiences. */
 export const INVITATION_FOUNDERS = [
   {
