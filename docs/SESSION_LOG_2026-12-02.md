@@ -1,6 +1,8 @@
 # Session log 2026-12-02
 
-Invitation proof band for Mike, on the shared shell used by `/invitation` and `/invitation/creators`. Dev server for review: `http://localhost:3001` (port 3000 was a different app). Not merged to `main`.
+Invitation proof band for Mike, on the shared shell used by `/invitation` and `/invitation/creators`. Dev server for review: `http://localhost:3001` (port 3000 was a different app).
+
+Merged to `main` and pushed. Live deploy follows `main`. Also on that push: `619cab7` (Tara Sun, Life Giving Pages, current rooms) and `e45a760` (architect on the XQ preview page). Those two were already on `feature/xq-preview-tease` and were not on `main` before this.
 
 ## Proof copy
 
