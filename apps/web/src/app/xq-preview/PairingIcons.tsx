@@ -2,7 +2,7 @@
 
 import type { ArchetypeCode } from "@/lib/xq/constants";
 
-import { ItemIcon } from "./PreviewMap";
+import { PLATE } from "./PreviewMap";
 import styles from "./page.module.css";
 
 /** Steward and Architect: one keeps the fire, one opens the room. */
@@ -14,9 +14,7 @@ export function PairingIcons() {
       {PAIR.map((code) => (
         <div key={code} className={styles.orbitArm}>
           <div className={styles.pairingIcon}>
-            <svg className={styles.pairingGlyph} viewBox="0 0 24 24" aria-hidden="true">
-              <ItemIcon code={code} />
-            </svg>
+            <img className={styles.pairingGlyph} src={PLATE[code]} alt="" />
           </div>
         </div>
       ))}

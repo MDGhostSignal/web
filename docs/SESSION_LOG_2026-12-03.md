@@ -23,3 +23,20 @@
 - Broke "The world is made in the pairing" after "made,".
 - File: `apps/web/src/app/xq-preview/page.tsx`.
 - Desktop screenshot confirmed the two-line break.
+
+## XQ preview plates
+
+- Shipped the eight finished archetype webps to `apps/web/public/images/xq-preview/archetypes/`.
+- Replaced the icon map with a 4×2 figure grid, and drew a new Continuity/Change field that keeps the dotted grid and uses the same figures.
+- Hover shows the name, the live tagline, who the figure embodies, and the locked “You belong…” line.
+- Pairing orbit uses the Steward and Architect plates.
+
+## XQ preview voxels
+
+- Hero architect is the locked `dustFine` look: drifting voxels, cubes at 75% of the solid size, star spins above the raised hand.
+- Saved looks remain in `ArchitectVoxels.tsx`: `solid` and `dust`.
+- Eight character SVGs live in `apps/web/public/images/xq-preview/voxels/`.
+- Map figures are the half-voxel build of those characters, with a lift and drop shadow on hover.
+- Pairing orbit next to the second headline was removed.
+- New page `/xq-preview/characters` shows all eight at the locked hero look.
+- Files: `apps/web/src/app/xq-preview/**`, `apps/web/src/app/xq-preview/characters/**`.

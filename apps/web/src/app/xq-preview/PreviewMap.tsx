@@ -1,7 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import * as THREE from "three";
+
+import { useIsomorphicLayoutEffect } from "@/motion/useIsomorphicLayoutEffect";
 
 import { ARCHETYPES, type ArchetypeCode } from "@/lib/xq/constants";
 
@@ -24,82 +28,67 @@ const SHORT: Record<ArchetypeCode, string> = {
   "X-S-L": "You belong with the people building a world that has room for you in it.",
 };
 
-/**
- * Flat item glyphs, one stroke, no fill. Steward is a shield, Shepherd
- * a crook. The other six are a compass, a gate, a brush, a horn, a set
- * square, and a key.
- */
-export function ItemIcon({ code }: { code: ArchetypeCode }) {
-  const pen = {
-    fill: "none",
-    stroke: "#141414",
-    strokeWidth: 2.4,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-  };
-
-  switch (code) {
-    case "C-P-C":
-      return (
-        <path
-          {...pen}
-          d="M12 2.8 20 6.2v6c0 4.6-3.4 7.6-8 9.6-4.6-2-8-5-8-9.6v-6L12 2.8z"
-        />
-      );
-    case "C-P-L":
-      return <path {...pen} d="M9 22V9.5C9 4 18 4 18 9.5" />;
-    case "C-S-C":
-      return (
-        <>
-          <circle {...pen} cx="12" cy="14" r="6.2" />
-          <path {...pen} d="M12 2.4 15.4 8.2H8.6L12 2.4z" />
-        </>
-      );
-    case "C-S-L":
-      return <path {...pen} d="M4.5 7h15M8 7v13M16 7v13M5 20h14" />;
-    case "X-P-C":
-      return <path {...pen} d="M7 21.5 14.5 9.5 19 3.5l3 2.6-5.2 5.2" />;
-    case "X-P-L":
-      return <path {...pen} d="M3.5 14.5h8M3.5 12v5M11.5 14.5 20 8.5v9.5L11.5 14.5z" />;
-    case "X-S-C":
-      return <path {...pen} d="M5 19V5.5L19.5 19H5z" />;
-    case "X-S-L":
-      return (
-        <path {...pen} d="M8 9.2a3.4 3.4 0 1 1 2.2 3.2L20 20.2M15.2 16.2v3" />
-      );
-    default:
-      return null;
-  }
-}
-
-const VIEW_W = 480;
-const VIEW_H = 214;
-const ICON = 13;
-
-/** Craft sits nearer the centre. Scale sits toward the corners. */
-const ANCHORS: Record<ArchetypeCode, { x: number; y: number }> = {
-  "C-P-L": { x: 122, y: 52 },
-  "C-P-C": { x: 182, y: 80 },
-  "X-P-C": { x: 298, y: 80 },
-  "X-P-L": { x: 358, y: 52 },
-  "C-S-L": { x: 122, y: 158 },
-  "C-S-C": { x: 182, y: 130 },
-  "X-S-C": { x: 298, y: 130 },
-  "X-S-L": { x: 358, y: 158 },
+/** Who the figure stands in for. First line of each locked paragraph. */
+export const EMBODIES: Record<ArchetypeCode, string> = {
+  "C-P-C": "The Steward keeps the fire and values the time the process takes.",
+  "C-P-L": "The Shepherd carries what is good to more people.",
+  "C-S-C": "The Conservator keeps excellence from depending on one careful person in the room.",
+  "C-S-L": "The Institution Builder thinks past the current project.",
+  "X-P-C": "The Artisan Reformer changes the work by making it.",
+  "X-P-L": "The Catalyst wants change that reaches people.",
+  "X-S-C": "The Designer reimagines the work through form, care, and intention.",
+  "X-S-L": "The Architect builds at the scale of a field: a market, a culture, a network.",
 };
 
-const RING = 10;
+export const PLATE: Record<ArchetypeCode, string> = {
+  "C-P-C": "/images/xq-preview/archetypes/steward.webp",
+  "C-P-L": "/images/xq-preview/archetypes/shepherd.webp",
+  "C-S-C": "/images/xq-preview/archetypes/conservator.webp",
+  "C-S-L": "/images/xq-preview/archetypes/institution-builder.webp",
+  "X-P-C": "/images/xq-preview/archetypes/artisan-reformer.webp",
+  "X-P-L": "/images/xq-preview/archetypes/catalyst.webp",
+  "X-S-C": "/images/xq-preview/archetypes/designer.webp",
+  "X-S-L": "/images/xq-preview/archetypes/architect.webp",
+};
 
-/** Dotted segments between icons that share a row or a column. */
+/** Continuity, then Change. Four across, two down. */
+export const GALLERY: ArchetypeCode[] = [
+  "C-P-C",
+  "C-P-L",
+  "C-S-C",
+  "C-S-L",
+  "X-P-C",
+  "X-P-L",
+  "X-S-C",
+  "X-S-L",
+];
+
+export const VIEW_W = 1000;
+export const VIEW_H = 640;
+
+/** Craft sits nearer the centre. Leverage sits toward the corners. */
+export const ANCHORS: Record<ArchetypeCode, { x: number; y: number }> = {
+  "C-P-L": { x: 168, y: 168 },
+  "C-P-C": { x: 360, y: 248 },
+  "X-P-C": { x: 640, y: 248 },
+  "X-P-L": { x: 832, y: 168 },
+  "C-S-L": { x: 168, y: 472 },
+  "C-S-C": { x: 360, y: 392 },
+  "X-S-C": { x: 640, y: 392 },
+  "X-S-L": { x: 832, y: 472 },
+};
+
+const RING = 42;
+
 const GRID: Array<[number, number, number, number]> = [
-  [122, 52, 358, 52],
-  [182, 80, 298, 80],
-  [182, 130, 298, 130],
-  [122, 158, 358, 158],
-  [122, 52, 122, 158],
-  [182, 80, 182, 130],
-  [298, 80, 298, 130],
-  [358, 52, 358, 158],
+  [168, 168, 832, 168],
+  [360, 248, 640, 248],
+  [360, 392, 640, 392],
+  [168, 472, 832, 472],
+  [168, 168, 168, 472],
+  [360, 248, 360, 392],
+  [640, 248, 640, 392],
+  [832, 168, 832, 472],
 ];
 
 function insetSegment(x1: number, y1: number, x2: number, y2: number) {
@@ -111,17 +100,6 @@ function insetSegment(x1: number, y1: number, x2: number, y2: number) {
   return { x1: x1 + ux, y1: y1 + uy, x2: x2 - ux, y2: y2 - uy };
 }
 
-const ORDER: ArchetypeCode[] = [
-  "C-P-L",
-  "C-P-C",
-  "X-P-C",
-  "X-P-L",
-  "C-S-L",
-  "C-S-C",
-  "X-S-C",
-  "X-S-L",
-];
-
 type Tip = {
   code: ArchetypeCode;
   x: number;
@@ -132,17 +110,282 @@ type Tip = {
 
 function place(x: number, y: number) {
   return {
-    flipX: x > window.innerWidth - 360,
-    flipY: y > window.innerHeight - 200,
+    flipX: x > window.innerWidth - 380,
+    flipY: y > window.innerHeight - 240,
   };
 }
 
-export function PreviewMap() {
+export function TipCard({ tip }: { tip: Tip }) {
+  const archetype = ARCHETYPES[tip.code];
+  return createPortal(
+    <div
+      className={styles.mapTip}
+      role="tooltip"
+      style={{
+        left: tip.x,
+        top: tip.y,
+        transform: `translate(${tip.flipX ? "calc(-100% - 16px)" : "16px"}, ${tip.flipY ? "calc(-100% - 16px)" : "16px"})`,
+      }}
+    >
+      <p className={styles.mapTipName}>{archetype.name}</p>
+      <p className={styles.mapTipRole}>{archetype.tagline}</p>
+      <p className={styles.mapTipText}>{EMBODIES[tip.code]}</p>
+      <p className={styles.mapTipText}>{SHORT[tip.code]}</p>
+    </div>,
+    document.body,
+  );
+}
+
+export function useTip() {
   const [hover, setHover] = useState<Tip | null>(null);
 
   function show(code: ArchetypeCode, x: number, y: number) {
     setHover({ code, x, y, ...place(x, y) });
   }
+
+  function hide(code: ArchetypeCode) {
+    setHover((prev) => (prev?.code === code ? null : prev));
+  }
+
+  return { hover, show, hide };
+}
+
+export function ArchetypeGallery() {
+  const { hover, show, hide } = useTip();
+
+  return (
+    <>
+      <ul className={styles.plateGrid}>
+        {GALLERY.map((code) => {
+          const archetype = ARCHETYPES[code];
+          const active = hover?.code === code;
+          return (
+            <li key={code}>
+              <button
+                type="button"
+                className={active ? `${styles.plateHit} ${styles.plateHitUp}` : styles.plateHit}
+                aria-label={`${archetype.name}. ${archetype.tagline} ${EMBODIES[code]}`}
+                onPointerEnter={(event) => show(code, event.clientX, event.clientY)}
+                onPointerMove={(event) => show(code, event.clientX, event.clientY)}
+                onPointerLeave={() => hide(code)}
+                onFocus={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  show(code, rect.right, rect.top);
+                }}
+                onBlur={() => hide(code)}
+              >
+                <img src={PLATE[code]} alt="" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {hover ? <TipCard tip={hover} /> : null}
+    </>
+  );
+}
+
+type MapCloud = {
+  code: ArchetypeCode;
+  positions: Float32Array;
+  colors: Float32Array;
+  count: number;
+  reachX: number;
+  reachY: number;
+};
+
+function MapFigureMesh({ cloud }: { cloud: MapCloud }) {
+  const group = useRef<THREE.Group>(null);
+  const mesh = useRef<THREE.InstancedMesh>(null);
+
+  useIsomorphicLayoutEffect(() => {
+    const instanced = mesh.current;
+    if (!instanced) return;
+    const dummy = new THREE.Object3D();
+    const color = new THREE.Color();
+    for (let i = 0; i < cloud.count; i++) {
+      dummy.position.set(cloud.positions[i * 3], cloud.positions[i * 3 + 1], cloud.positions[i * 3 + 2]);
+      dummy.updateMatrix();
+      instanced.setMatrixAt(i, dummy.matrix);
+      color.setRGB(cloud.colors[i * 3], cloud.colors[i * 3 + 1], cloud.colors[i * 3 + 2]);
+      instanced.setColorAt(i, color);
+    }
+    instanced.instanceMatrix.needsUpdate = true;
+    if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
+  }, [cloud]);
+
+  useFrame(({ clock }) => {
+    if (!group.current) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    group.current.rotation.y = reduced ? 0 : Math.sin(clock.getElapsedTime() * 0.22) * 0.08;
+  });
+
+  return (
+    <group ref={group}>
+      <instancedMesh ref={mesh} args={[undefined, undefined, cloud.count]}>
+        <boxGeometry args={[1.05, 1.05, 1.05]} />
+        <meshStandardMaterial roughness={0.62} metalness={0.08} />
+      </instancedMesh>
+    </group>
+  );
+}
+
+function shadowTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const paint = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+  paint.addColorStop(0, "rgba(109, 43, 98, 0.55)");
+  paint.addColorStop(1, "rgba(109, 43, 98, 0)");
+  ctx.fillStyle = paint;
+  ctx.fillRect(0, 0, 64, 64);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function MapPlacement({
+  cloud,
+  x,
+  y,
+  scale,
+  active,
+  shadowMap,
+}: {
+  cloud: MapCloud;
+  x: number;
+  y: number;
+  scale: number;
+  active: boolean;
+  shadowMap: THREE.Texture | null;
+}) {
+  const group = useRef<THREE.Group>(null);
+  const shadow = useRef<THREE.Mesh>(null);
+  const lift = useRef(0);
+
+  useFrame((_, delta) => {
+    const target = active ? 0.16 : 0;
+    lift.current += (target - lift.current) * Math.min(1, delta * 7);
+    if (group.current) group.current.position.y = y + lift.current;
+    const disc = shadow.current;
+    if (!disc) return;
+    disc.position.set(x, y - scale * cloud.reachY * 0.92, -0.4);
+    const material = disc.material as THREE.MeshBasicMaterial;
+    material.opacity = (lift.current / 0.16) * 0.85;
+    const spread = 1 + lift.current * 3;
+    disc.scale.set(spread, spread, 1);
+  });
+
+  return (
+    <>
+      {shadowMap ? (
+        <mesh ref={shadow} position={[x, y - scale * cloud.reachY * 0.92, -0.4]} renderOrder={-1}>
+          <planeGeometry args={[scale * cloud.reachX * 1.6, scale * cloud.reachX * 0.55]} />
+          <meshBasicMaterial map={shadowMap} transparent depthWrite={false} opacity={0} />
+        </mesh>
+      ) : null}
+      <group ref={group} position={[x, y, 0]} scale={scale}>
+        <MapFigureMesh cloud={cloud} />
+      </group>
+    </>
+  );
+}
+
+function MapScene({ clouds, active }: { clouds: MapCloud[]; active: ArchetypeCode | null }) {
+  const camera = useThree((state) => state.camera);
+  const size = useThree((state) => state.size);
+  const worldW = 10;
+  const worldH = worldW * (VIEW_H / VIEW_W);
+  const ortho = camera as THREE.OrthographicCamera;
+  const aspect = size.width / Math.max(size.height, 1);
+  const viewAspect = worldW / worldH;
+  const spanW = aspect > viewAspect ? worldH * aspect : worldW;
+  const spanH = aspect > viewAspect ? worldH : worldW / aspect;
+  ortho.left = -spanW / 2;
+  ortho.right = spanW / 2;
+  ortho.top = spanH / 2;
+  ortho.bottom = -spanH / 2;
+  ortho.updateProjectionMatrix();
+  const shadowMap = useRef<THREE.Texture | null>(null);
+  if (!shadowMap.current && typeof document !== "undefined") shadowMap.current = shadowTexture();
+
+  return (
+    <>
+      <ambientLight intensity={0.85} />
+      <directionalLight position={[40, 60, 80]} intensity={1.6} />
+      <directionalLight position={[-50, 10, -30]} intensity={0.45} />
+      {clouds.map((cloud) => {
+        const anchor = ANCHORS[cloud.code];
+        const x = (anchor.x / VIEW_W) * worldW - worldW / 2;
+        const y = worldH / 2 - (anchor.y / VIEW_H) * worldH;
+        const scale = (worldW * 0.085) / (cloud.reachX * 2);
+        return (
+          <MapPlacement
+            key={cloud.code}
+            cloud={cloud}
+            x={x}
+            y={y}
+            scale={scale}
+            active={active === cloud.code}
+            shadowMap={shadowMap.current}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+function MapVoxelLayer({ active }: { active: ArchetypeCode | null }) {
+  const [clouds, setClouds] = useState<MapCloud[] | null>(null);
+
+  useIsomorphicLayoutEffect(() => {
+    let running = true;
+    import("./ArchetypeVoxels").then(({ buildCloud, VOXEL_SRC, MAP_COLS }) => {
+      Promise.all(
+        GALLERY.map(
+          (code) =>
+            new Promise<HTMLImageElement>((resolve, reject) => {
+              const img = new Image();
+              img.onload = () => resolve(img);
+              img.onerror = () => reject(new Error(code));
+              img.src = VOXEL_SRC[code];
+            }),
+        ),
+      )
+        .then((images) => {
+          if (!running) return;
+          const next = images.flatMap((image, index) => {
+            const cloud = buildCloud(image, MAP_COLS, 7, 4);
+            return cloud ? [{ ...cloud, code: GALLERY[index] }] : [];
+          });
+          if (next.length === GALLERY.length) setClouds(next);
+        })
+        .catch(() => {});
+    });
+    return () => {
+      running = false;
+    };
+  }, []);
+
+  if (!clouds) return null;
+  return (
+    <div className={styles.mapVoxels}>
+      <Canvas
+        gl={{ alpha: true, antialias: true }}
+        orthographic
+        camera={{ position: [0, 0, 30], zoom: 1, near: -40, far: 40 }}
+        dpr={[1, 1.25]}
+      >
+        <MapScene clouds={clouds} active={active} />
+      </Canvas>
+    </div>
+  );
+}
+
+export function PreviewMap() {
+  const { hover, show, hide } = useTip();
 
   return (
     <div className={styles.mapWrap}>
@@ -150,15 +393,15 @@ export function PreviewMap() {
         className={styles.mapSvg}
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         role="img"
-        aria-label="Eight archetype symbols on a Continuity and Change map"
+        aria-label="Eight archetype figures on a Continuity and Change map"
       >
         <g
           className={styles.mapGrid}
           fill="none"
           stroke="currentColor"
-          strokeWidth="0.35"
+          strokeWidth="1.4"
           strokeLinecap="round"
-          strokeDasharray="0.45 2.4"
+          strokeDasharray="0.8 5.5"
         >
           {GRID.map(([x1, y1, x2, y2]) => {
             const line = insetSegment(x1, y1, x2, y2);
@@ -173,83 +416,52 @@ export function PreviewMap() {
             );
           })}
         </g>
-        <g className={styles.mapAxis} fill="none" stroke="currentColor" strokeWidth="0.5">
-          <line x1="96" y1="105" x2="384" y2="105" />
-          <line x1="240" y1="36" x2="240" y2="186" />
+        <g className={styles.mapAxis} fill="none" stroke="currentColor" strokeWidth="1.1">
+          <line x1="120" y1="320" x2="880" y2="320" />
+          <line x1="500" y1="90" x2="500" y2="550" />
         </g>
-        <g className={styles.mapLabel} fontSize="4">
-          <text x="8" y="100">
+        <g className={styles.mapLabel} fontSize="13">
+          <text x="28" y="316">
             Continuity
           </text>
-          <text x="472" y="100" textAnchor="end">
+          <text x="972" y="316" textAnchor="end">
             Change
           </text>
-          <text x="240" y="22" textAnchor="middle">
+          <text x="500" y="48" textAnchor="middle">
             Person
           </text>
-          <text x="240" y="206" textAnchor="middle">
+          <text x="500" y="608" textAnchor="middle">
             System
           </text>
         </g>
-        {ORDER.map((code) => {
-          const anchor = ANCHORS[code];
-          const active = hover?.code === code;
-          return (
-            <g
-              key={code}
-              className={active ? `${styles.mapHit} ${styles.mapHitUp}` : styles.mapHit}
-              role="button"
-              tabIndex={0}
-              aria-label={`${ARCHETYPES[code].name}. ${SHORT[code]}`}
-              onPointerEnter={(event) => show(code, event.clientX, event.clientY)}
-              onPointerMove={(event) => show(code, event.clientX, event.clientY)}
-              onPointerLeave={() => setHover((prev) => (prev?.code === code ? null : prev))}
-              onFocus={(event) => {
-                const rect = event.currentTarget.getBoundingClientRect();
-                show(code, rect.right, rect.top);
-              }}
-              onBlur={() => setHover((prev) => (prev?.code === code ? null : prev))}
-            >
-              <circle cx={anchor.x} cy={anchor.y} r="16" fill="transparent" stroke="none" />
-              <circle
-                className={styles.mapIcon}
-                cx={anchor.x}
-                cy={anchor.y}
-                r="10"
-                stroke="#141414"
-                strokeWidth={active ? 1 : 0.7}
-              />
-              <svg
-                x={anchor.x - ICON / 2}
-                y={anchor.y - ICON / 2}
-                width={ICON}
-                height={ICON}
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <ItemIcon code={code} />
-              </svg>
-            </g>
-          );
-        })}
       </svg>
-      {hover
-        ? createPortal(
-            <div
-              className={styles.mapTip}
-              role="tooltip"
-              style={{
-                left: hover.x,
-                top: hover.y,
-                transform: `translate(${hover.flipX ? "calc(-100% - 16px)" : "16px"}, ${hover.flipY ? "calc(-100% - 16px)" : "16px"})`,
-              }}
-            >
-              <p className={styles.mapTipName}>{ARCHETYPES[hover.code].name}</p>
-              <p className={styles.mapTipText}>{SHORT[hover.code]}</p>
-            </div>,
-            document.body,
-          )
-        : null}
+      <MapVoxelLayer active={hover?.code ?? null} />
+      {(Object.keys(ANCHORS) as ArchetypeCode[]).map((code) => {
+        const anchor = ANCHORS[code];
+        const archetype = ARCHETYPES[code];
+        const active = hover?.code === code;
+        return (
+          <button
+            key={code}
+            type="button"
+            className={active ? `${styles.mapFigure} ${styles.mapFigureUp}` : styles.mapFigure}
+            style={{
+              left: `${(anchor.x / VIEW_W) * 100}%`,
+              top: `${(anchor.y / VIEW_H) * 100}%`,
+            }}
+            aria-label={`${archetype.name}. ${archetype.tagline} ${EMBODIES[code]}`}
+            onPointerEnter={(event) => show(code, event.clientX, event.clientY)}
+            onPointerMove={(event) => show(code, event.clientX, event.clientY)}
+            onPointerLeave={() => hide(code)}
+            onFocus={(event) => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              show(code, rect.right, rect.top);
+            }}
+            onBlur={() => hide(code)}
+          />
+        );
+      })}
+      {hover ? <TipCard tip={hover} /> : null}
     </div>
   );
 }

@@ -6,13 +6,14 @@ import xq from "@/app/experimental/xq/xq.module.css";
 
 import { NotifyForm } from "./NotifyForm";
 import { ReformerBackdrop } from "./ReformerBackdrop";
-import { PairingIcons } from "./PairingIcons";
+import { HeroFigureProvider } from "./HeroFigure";
 import { PreviewMap } from "./PreviewMap";
 import styles from "./page.module.css";
 
 export default function XqPreviewPage() {
   return (
     <XqFrame className={styles.pageGround}>
+      <HeroFigureProvider>
       <div className={styles.reformerPage}>
       <ReformerBackdrop />
       <Section className={xq.landHero}>
@@ -50,7 +51,6 @@ export default function XqPreviewPage() {
               arrange the meeting. It names the two already making one world.
             </p>
           </div>
-          <PairingIcons />
         </Container>
       </Section>
 
@@ -60,7 +60,7 @@ export default function XqPreviewPage() {
             <p className={xq.kicker}>The eight characters</p>
             <h2 className={xq.h2}>Where they sit</h2>
             <p className={xq.body}>
-              Hover a symbol to read who that character belongs with.
+              Hover a figure to read the name, the part they play, and who they belong with.
             </p>
           </div>
           <PreviewMap />
@@ -80,6 +80,7 @@ export default function XqPreviewPage() {
         </Container>
       </Section>
       </div>
+      </HeroFigureProvider>
     </XqFrame>
   );
 }

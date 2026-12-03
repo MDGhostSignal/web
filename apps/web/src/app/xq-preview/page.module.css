@@ -31,22 +31,13 @@
   pointer-events: none;
 }
 
-.reformerFigure,
-.reformerLines {
-  position: absolute;
-  top: 12vh;
-  width: 90%;
-  height: auto;
-}
-
-.reformerLines {
-  /* Left tips land just past the screen center, clear of the headline. */
-  right: -42vw;
-  z-index: 0;
-}
-
 .reformerFigure {
-  right: 0;
+  position: absolute;
+  /* Star sits on the same line as the hero headline. */
+  top: -88vh;
+  right: -8vw;
+  width: 80vw;
+  height: auto;
   z-index: 1;
 }
 
@@ -58,10 +49,13 @@
   animation: architectIdle 6s ease-in-out infinite;
 }
 
-.reformerArt {
+.reformerArt,
+.reformerVoxels {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 450 / 810.15;
+  pointer-events: auto;
 }
 
 .reformerStarDrift {
@@ -159,9 +153,11 @@
 
 .pairingGlyph {
   display: block;
-  width: 46%;
-  height: 46%;
-  overflow: visible;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  border-radius: 50%;
 }
 
 @keyframes pairingOrbit {
@@ -194,14 +190,52 @@
   }
 }
 
+.plateGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--gs-n-32, 32) * var(--gs-px));
+  width: 100%;
+  margin: 18vh 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plateHit {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translateY(0);
+  filter: drop-shadow(0 0 0 rgba(109, 43, 98, 0));
+  transition:
+    transform 700ms cubic-bezier(0.45, 0.05, 0.2, 1),
+    filter 700ms cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+
+.plateHit img {
+  display: block;
+  width: 80%;
+  height: auto;
+}
+
+.plateHitUp {
+  transform: translateY(calc(var(--gs-n-8, 8) * var(--gs-px) * -1));
+  filter: drop-shadow(0 14px 10px rgba(109, 43, 98, 0.28));
+}
+
 .mapWrap {
+  position: relative;
   width: 100%;
   margin-inline: auto;
-  padding: calc(var(--gs-n-20, 20) * var(--gs-px)) calc(var(--gs-n-24, 24) * var(--gs-px));
-  border: 1px solid rgba(20, 20, 20, 0.12);
+  padding: calc(var(--gs-n-12, 12) * var(--gs-px));
+  border: 1px solid rgba(109, 43, 98, 0.28);
   border-radius: calc(var(--gs-n-16, 16) * var(--gs-px));
-  background: rgba(255, 255, 255, 0.45);
-  color: #141414;
+  background: rgba(255, 255, 255, 0.28);
+  color: #6d2b62;
 }
 
 .mapSvg {
@@ -215,7 +249,7 @@
 }
 
 .mapGrid {
-  opacity: 0.22;
+  opacity: 0.62;
 }
 
 .mapLabel {
@@ -225,48 +259,55 @@
   fill: currentColor;
 }
 
-.mapHit {
+.mapFigure {
+  position: absolute;
+  z-index: 2;
+  width: 8.5%;
+  aspect-ratio: 450 / 810.15;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: translateY(0);
-  filter: drop-shadow(0 0 0 rgba(20, 20, 20, 0));
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 0 rgba(109, 43, 98, 0));
   transition:
-    transform 1600ms cubic-bezier(0.45, 0.05, 0.2, 1),
-    filter 1600ms cubic-bezier(0.45, 0.05, 0.2, 1);
+    transform 700ms cubic-bezier(0.45, 0.05, 0.2, 1),
+    filter 700ms cubic-bezier(0.45, 0.05, 0.2, 1);
 }
 
-.mapHitUp {
-  transform: translateY(-5px);
-  filter: drop-shadow(0 6px 3px rgba(20, 20, 20, 0.34));
+.mapVoxels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.mapVoxels canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mapFigureUp {
+  z-index: 2;
+  transform: translate(-50%, calc(-50% - 8px));
+  filter: drop-shadow(0 16px 10px rgba(109, 43, 98, 0.32));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mapHit {
+  .plateHit,
+  .mapFigure {
     transition: none;
   }
 
-  .mapHitUp {
+  .plateHitUp,
+  .mapFigureUp {
+    transform: translate(-50%, -50%);
+  }
+
+  .plateHitUp {
     transform: none;
-  }
-}
-
-.mapHit circle:first-child {
-  fill: transparent;
-}
-
-.mapIcon {
-  fill: #dceaea;
-  transition: fill 1600ms cubic-bezier(0.45, 0.05, 0.2, 1);
-}
-
-.mapHitUp .mapIcon {
-  fill: transparent;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mapIcon {
-    transition: none;
   }
 }
 
@@ -282,12 +323,21 @@
 }
 
 .mapTipName {
-  margin: 0 0 calc(var(--gs-n-8, 8) * var(--gs-px));
+  margin: 0;
   font-family: var(--font-body);
   font-size: calc(var(--gs-font-size-sm, 14) * var(--gs-px));
   font-weight: var(--gs-font-weight-medium, 500);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.mapTipRole {
+  margin: calc(var(--gs-n-6, 6) * var(--gs-px)) 0 calc(var(--gs-n-10, 10) * var(--gs-px));
+  font-family: var(--font-body);
+  font-size: calc(var(--gs-font-size-sm, 14) * var(--gs-px));
+  font-weight: var(--gs-font-weight-medium, 500);
+  line-height: 1.35;
+  color: #6d2b62;
 }
 
 .mapTipText {
@@ -296,6 +346,53 @@
   font-size: calc(var(--gs-font-size-base, 16) * var(--gs-px));
   line-height: 1.45;
   color: #141414;
+}
+
+.mapTipText + .mapTipText {
+  margin-top: calc(var(--gs-n-8, 8) * var(--gs-px));
+}
+
+.voxelStage {
+  position: relative;
+  width: 100%;
+  /* Two rows of the 450×810 character art, at the same 80% column width the illustration grid used. */
+  aspect-ratio: 1.44;
+  margin: 18vh 0 0;
+}
+
+.voxelHits {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.voxelHit {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.voxelStage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (max-width: 800px) {
+  .plateGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--gs-n-16, 16) * var(--gs-px));
+  }
+
+  .mapFigure {
+    width: 12%;
+  }
 }
 
 .notifyBlock {
