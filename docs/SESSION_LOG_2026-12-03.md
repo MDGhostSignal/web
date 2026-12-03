@@ -45,6 +45,6 @@
 - `/xq-preview/characters` headline is “3D voxel animation”. The subheadline is gone. Each large figure’s name uses the hero H1 and sits at the top of the bottom third.
 - Each large figure has a rounded band one-third of its height, centered, nearly full width, colored from that character’s original SVG tile.
 - The hero behind the headline shows the GhostSignal mark built from the same drifting cubes, placed to the right of the title.
-- Preview hero architect no longer parallax-scrolls. On that page only, the pointer eases nearby voxels aside and they settle back when the pointer leaves.
+- Preview hero architect no longer parallax-scrolls. On that page only, the pointer eases nearby voxels aside and they settle back when the pointer leaves. Push distance is locked at twice the first pass. The push pauses while the page scrolls. The hero band is tall enough that the map starts below the figure. Map figures stay still and use the lighter voxel count.
 - Shipped to `main` for team feedback on the characters.
 - Files: `apps/web/src/app/xq-preview/**`, `apps/web/src/app/xq-preview/characters/**`.

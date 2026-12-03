@@ -127,18 +127,20 @@ export const VOXEL_SCALE = {
   normal: "cube",
 } as const satisfies Record<string, VoxelShape>;
 
-type PointerPush = { on: boolean; x: number; y: number; z: number };
+type PointerPush = { on: boolean; hold: boolean; x: number; y: number; z: number };
 
 function Mesh({
   cloud,
   look,
   shape = "cube",
   push,
+  animate = true,
 }: {
   cloud: Cloud;
   look: HeroLook;
   shape?: VoxelShape;
   push?: RefObject<PointerPush | null>;
+  animate?: boolean;
 }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const dummy = useRef(new THREE.Object3D());
@@ -176,7 +178,7 @@ function Mesh({
     const drift = seeds.current;
     if (!instanced || !drift) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const driftOn = look !== HERO_VOXEL.solid && !reduced;
+    const driftOn = animate && look !== HERO_VOXEL.solid && !reduced;
     const pointer = push?.current;
     if (!driftOn && !pointer) return;
     if (!shove.current || shove.current.length !== cloud.count * 3) shove.current = new Float32Array(cloud.count * 3);
@@ -184,7 +186,7 @@ function Mesh({
     influence.current += ((pointer?.on ? 1 : 0) - influence.current) * 0.04;
     const time = clock.getElapsedTime();
     const radius = 28;
-    const strength = 16;
+    const strength = 32;
     for (let i = 0; i < cloud.count; i++) {
       const phase = drift[i * 3];
       const speed = drift[i * 3 + 1];
@@ -242,11 +244,13 @@ export function DustFigure({
   spinStar = false,
   shape = "cube",
   push,
+  animate = true,
 }: {
   cloud: Cloud;
   spinStar?: boolean;
   shape?: VoxelShape;
   push?: RefObject<PointerPush | null>;
+  animate?: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
   const starPivot = useRef<THREE.Group>(null);
@@ -254,7 +258,7 @@ export function DustFigure({
 
   useFrame(({ clock }) => {
     const node = group.current;
-    if (!node) return;
+    if (!node || !animate) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     node.rotation.y = reduced ? 0 : Math.sin(clock.getElapsedTime() * 0.22) * 0.22;
     if (starPivot.current) starPivot.current.rotation.z = reduced ? 0 : clock.getElapsedTime() * 0.35;
@@ -262,7 +266,7 @@ export function DustFigure({
 
   return (
     <group ref={group}>
-      <Mesh cloud={parts.body} look={HERO_LOOK} shape={shape} push={push} />
+      <Mesh cloud={parts.body} look={HERO_LOOK} shape={shape} push={push} animate={animate} />
       {parts.star && parts.origin ? (
         <group ref={starPivot} position={parts.origin}>
           <Mesh cloud={parts.star} look={HERO_LOOK} shape={shape} />
@@ -319,7 +323,7 @@ export function LockedHeroStatue({
           onPointerMove={(event) => {
             const node = group.current;
             const pointer = push.current;
-            if (!node || !pointer) return;
+            if (!node || !pointer || pointer.hold) return;
             const local = node.worldToLocal(event.point.clone());
             pointer.on = true;
             pointer.x = local.x;
@@ -342,7 +346,24 @@ export function ArchitectVoxels() {
   const { code } = useHeroFigure();
   const [cloud, setCloud] = useState<Cloud | null>(null);
   const cache = useRef(new Map<string, Cloud>());
-  const push = useRef<PointerPush>({ on: false, x: 0, y: 0, z: 0 });
+  const push = useRef<PointerPush>({ on: false, hold: false, x: 0, y: 0, z: 0 });
+
+  useIsomorphicLayoutEffect(() => {
+    let timer = 0;
+    const onScroll = () => {
+      push.current.hold = true;
+      push.current.on = false;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        push.current.hold = false;
+      }, 180);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useIsomorphicLayoutEffect(() => {
     const cached = cache.current.get(code);

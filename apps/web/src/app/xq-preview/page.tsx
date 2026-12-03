@@ -15,8 +15,8 @@ export default function XqPreviewPage() {
     <XqFrame className={styles.pageGround}>
       <HeroFigureProvider>
       <div className={styles.reformerPage}>
-      <ReformerBackdrop />
-      <Section className={xq.landHero}>
+      <Section className={`${xq.landHero} ${styles.heroStage}`}>
+        <ReformerBackdrop />
         <Container className={xq.bandCopy}>
           <p className={xq.kicker}>GHOSTSignal · XQ</p>
           <h1 className={xq.h1}>{XQ_LANDING.headline}</h1>

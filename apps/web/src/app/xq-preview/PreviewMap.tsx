@@ -194,7 +194,7 @@ type MapCloud = {
   reachY: number;
 };
 
-type DustFigureProps = { cloud: MapCloud; spinStar?: boolean; shape?: "cube" | "sphere" };
+type DustFigureProps = { cloud: MapCloud; spinStar?: boolean; shape?: "cube" | "sphere"; animate?: boolean };
 
 function shadowTexture() {
   const canvas = document.createElement("canvas");
@@ -255,7 +255,7 @@ function MapPlacement({
         </mesh>
       ) : null}
       <group ref={group} position={[x, y, 0]} scale={scale}>
-        <Figure cloud={cloud} spinStar={cloud.code === "X-S-L"} shape="cube" />
+        <Figure cloud={cloud} spinStar={cloud.code === "X-S-L"} shape="cube" animate={false} />
       </group>
     </>
   );
@@ -321,7 +321,7 @@ function MapVoxelLayer({ active }: { active: ArchetypeCode | null }) {
   useIsomorphicLayoutEffect(() => {
     let running = true;
     Promise.all([import("./ArchetypeVoxels"), import("./ArchitectVoxels")]).then(
-      ([{ buildCloud, VOXEL_SRC }, voxels]) => {
+      ([{ buildCloud, VOXEL_SRC, MAP_COLS }, voxels]) => {
         if (!running) return;
         setFigure(() => voxels.DustFigure);
         Promise.all(
@@ -338,7 +338,7 @@ function MapVoxelLayer({ active }: { active: ArchetypeCode | null }) {
           .then((images) => {
             if (!running) return;
             const next = images.flatMap((image, index) => {
-              const cloud = buildCloud(image, voxels.HERO_COLS, 14, 10);
+              const cloud = buildCloud(image, MAP_COLS, 7, 4);
               return cloud ? [{ ...cloud, code: GALLERY[index] }] : [];
             });
             if (next.length === GALLERY.length) setClouds(next);

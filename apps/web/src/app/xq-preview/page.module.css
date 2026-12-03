@@ -24,6 +24,10 @@
   z-index: 1;
 }
 
+.heroStage {
+  min-height: calc(80vw * 810.15 / 450 - 88vh);
+}
+
 .reformerField {
   position: absolute;
   inset: 0;
@@ -45,8 +49,6 @@
   position: relative;
   width: 100%;
   height: auto;
-  transform-origin: 60% 30%;
-  animation: architectIdle 6s ease-in-out infinite;
 }
 
 .reformerArt,
@@ -71,12 +73,6 @@
   height: 100%;
   transform-origin: 54.13% 9.34%;
   animation: starLive 56s linear infinite;
-}
-
-@keyframes architectIdle {
-  50% {
-    transform: translateY(-6px) rotate(-0.4deg);
-  }
 }
 
 @keyframes starLive {

@@ -9,6 +9,8 @@ Both scales use the locked dust-fine cloud: drifting voxels at 75% of the solid 
 | Hero | Preview hero, `/xq-preview/characters` large figures | Cube |
 | Normal | Preview map, the characters-page row labeled “All eight” | Cube |
 
+The preview hero, and only that hero, eases voxels away from the pointer and lets them settle back. That push is locked. It pauses while the page scrolls. The map uses the same cubes at the lighter sample width so it does not animate every voxel.
+
 The code lock is `VOXEL_SCALE` in `apps/web/src/app/xq-preview/ArchitectVoxels.tsx`.
 
 `solid` and `dust` stay in that file as earlier looks. They are not the depiction. A sphere test was tried and rejected.
