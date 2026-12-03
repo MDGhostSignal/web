@@ -119,11 +119,11 @@ export type VoxelShape = "cube" | "sphere";
 
 /**
  * Locked archetype depiction.
- * Hero scale is a sphere per voxel. Normal scale is a cube per voxel.
+ * Hero scale and normal scale both use a cube per voxel.
  * Record: docs/XQ_ARCHETYPE_VOXELS.md
  */
 export const VOXEL_SCALE = {
-  hero: "sphere",
+  hero: "cube",
   normal: "cube",
 } as const satisfies Record<string, VoxelShape>;
 

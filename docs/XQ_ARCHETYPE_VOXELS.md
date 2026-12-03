@@ -6,11 +6,11 @@ Both scales use the locked dust-fine cloud: drifting voxels at 75% of the solid 
 
 | Scale | Where | Voxel |
 |---|---|---|
-| Hero | Preview hero, `/xq-preview/characters` large figures | Sphere |
+| Hero | Preview hero, `/xq-preview/characters` large figures | Cube |
 | Normal | Preview map, the characters-page row labeled “All eight” | Cube |
 
 The code lock is `VOXEL_SCALE` in `apps/web/src/app/xq-preview/ArchitectVoxels.tsx`.
 
-`solid` and `dust` stay in that file as earlier looks. They are not the depiction.
+`solid` and `dust` stay in that file as earlier looks. They are not the depiction. A sphere test was tried and rejected.
 
 Source silhouettes: `apps/web/public/images/xq-preview/voxels/`.

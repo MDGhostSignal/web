@@ -14,7 +14,7 @@ export default function XqCharacterVoxelsPage() {
           <p className={xq.kicker}>GhostSignal · XQ</p>
           <h1 className={xq.h1}>The eight, in dust</h1>
           <p className={xq.body}>
-            Hero size uses a sphere for each voxel. The row at the bottom uses a cube for each voxel.
+            Each character at the hero’s size, with a cube for each voxel. The row at the bottom is the same cubes at normal size.
           </p>
         </Container>
       </Section>
