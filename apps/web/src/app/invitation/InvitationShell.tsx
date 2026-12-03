@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { XQ3DWordmark } from "@/app/xq-quiz/Wordmarks3D";
 import { BrandedGhostSignal } from "@/components/BrandedGhostSignal";
@@ -13,7 +14,7 @@ import { ScrollFadeUp } from "@/motion/ScrollFadeUp";
 import { SplitLinesReveal } from "@/motion/SplitLinesReveal";
 import { navLinks } from "@/lib/nav";
 
-import { HeroBackgroundVideo } from "./HeroBackgroundVideo";
+import { InvitationCloudField } from "./cloud/InvitationCloudField";
 import { ProofPairs } from "./ProofPairs";
 import { RosterCarousel } from "./RosterCarousel";
 import styles from "./page.module.css";
@@ -38,6 +39,8 @@ type Props = {
   /** Pull-quote text without surrounding quotation marks. */
   quote: string;
   founders: readonly InvitationFounder[];
+  /** Hero plate behind the invitation. Defaults to the pointer-reactive clouds. */
+  backdrop?: ReactNode;
 };
 
 /**
@@ -45,14 +48,14 @@ type Props = {
  * render this with different features + quote only — markup and CSS
  * stay identical so styling cannot drift.
  */
-export function InvitationShell({ features, quote, founders }: Props) {
+export function InvitationShell({ features, quote, founders, backdrop }: Props) {
   return (
     <main className={styles.page}>
       <SiteHeader links={navLinks} />
 
       {/* Entrance — centered two-line invitation over a looping cloud video */}
       <Section className={styles.heroSection}>
-        <HeroBackgroundVideo />
+        {backdrop ?? <InvitationCloudField />}
         <div className={styles.heroScrim} aria-hidden="true" />
         <Container className={styles.hero}>
           <ScrollFadeUp index={0} duration={1.4}>
