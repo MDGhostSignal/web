@@ -92,6 +92,7 @@ export function InvitationCloudField() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const plate = canvas;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -112,15 +113,15 @@ export function InvitationCloudField() {
     scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
 
     function resize() {
-      const width = canvas.clientWidth || 1;
-      const height = canvas.clientHeight || 1;
+      const width = plate.clientWidth || 1;
+      const height = plate.clientHeight || 1;
       renderer.setSize(width, height, false);
       uniforms.uRes.value.set(width, height);
     }
     resize();
 
     function onMove(event: PointerEvent) {
-      const rect = canvas.getBoundingClientRect();
+      const rect = plate.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       target.x = THREE.MathUtils.clamp((event.clientX - rect.left) / rect.width, 0, 1);
       target.y = THREE.MathUtils.clamp(1 - (event.clientY - rect.top) / rect.height, 0, 1);
