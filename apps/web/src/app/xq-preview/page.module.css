@@ -25,7 +25,8 @@
 }
 
 .heroStage {
-  min-height: calc(80vw * 810.15 / 450 - 88vh);
+  min-height: calc(80vw * 810.15 / 450 - 108vh);
+  padding-bottom: calc(var(--gs-n-8, 8) * var(--gs-px));
 }
 
 .reformerField {
@@ -93,6 +94,17 @@
   50% {
     transform: translate(-34px, -26px);
   }
+}
+
+.pairingAnchor {
+  position: relative;
+  z-index: 2;
+  margin-top: 28vh;
+  max-width: min(42vw, calc(var(--gs-n-720, 720) * var(--gs-px)));
+}
+
+.mapBand {
+  padding-top: 0;
 }
 
 .pairingCopy {
@@ -288,7 +300,7 @@
 .mapFigureUp {
   z-index: 2;
   transform: translate(-50%, calc(-50% - 8px));
-  filter: drop-shadow(0 16px 10px rgba(109, 43, 98, 0.32));
+  filter: drop-shadow(0 16px 10px rgba(28, 28, 28, 0.28));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -386,8 +398,54 @@
     gap: calc(var(--gs-n-16, 16) * var(--gs-px));
   }
 
+  .heroStage {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: calc(var(--gs-n-40, 40) * var(--gs-px));
+  }
+
+  .heroStage h1 {
+    font-size: clamp(1.85rem, 10vw, 2.4rem);
+  }
+
+  .heroStage h2,
+  .mapBand h2 {
+    font-size: clamp(1.4rem, 7.5vw, 1.85rem);
+  }
+
+  .heroCopy {
+    order: 1;
+  }
+
+  .reformerField {
+    order: 2;
+    position: relative;
+    inset: auto;
+    height: auto;
+    margin-top: calc(var(--gs-n-12, 12) * var(--gs-px));
+  }
+
+  .reformerFigure {
+    position: relative;
+    top: 0;
+    right: auto;
+    width: 78vw;
+    margin-left: auto;
+  }
+
+  .pairingAnchor {
+    order: 3;
+    max-width: none;
+    margin-top: calc(var(--gs-n-40, 40) * var(--gs-px));
+  }
+
   .mapFigure {
-    width: 12%;
+    width: 16%;
+  }
+
+  .mapBand {
+    padding-top: calc(var(--gs-n-16, 16) * var(--gs-px));
   }
 }
 

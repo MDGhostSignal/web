@@ -194,7 +194,13 @@ type MapCloud = {
   reachY: number;
 };
 
-type DustFigureProps = { cloud: MapCloud; spinStar?: boolean; shape?: "cube" | "sphere"; animate?: boolean };
+type DustFigureProps = {
+  cloud: MapCloud;
+  spinStar?: boolean;
+  shape?: "cube" | "sphere";
+  animate?: boolean;
+  packed?: boolean;
+};
 
 function shadowTexture() {
   const canvas = document.createElement("canvas");
@@ -203,8 +209,8 @@ function shadowTexture() {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   const paint = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
-  paint.addColorStop(0, "rgba(109, 43, 98, 0.55)");
-  paint.addColorStop(1, "rgba(109, 43, 98, 0)");
+  paint.addColorStop(0, "rgba(28, 28, 28, 0.42)");
+  paint.addColorStop(1, "rgba(28, 28, 28, 0)");
   ctx.fillStyle = paint;
   ctx.fillRect(0, 0, 64, 64);
   const texture = new THREE.CanvasTexture(canvas);
@@ -255,7 +261,7 @@ function MapPlacement({
         </mesh>
       ) : null}
       <group ref={group} position={[x, y, 0]} scale={scale}>
-        <Figure cloud={cloud} spinStar={cloud.code === "X-S-L"} shape="cube" animate={false} />
+        <Figure cloud={cloud} spinStar={cloud.code === "X-S-L"} shape="cube" animate={false} packed />
       </group>
     </>
   );
@@ -338,7 +344,7 @@ function MapVoxelLayer({ active }: { active: ArchetypeCode | null }) {
           .then((images) => {
             if (!running) return;
             const next = images.flatMap((image, index) => {
-              const cloud = buildCloud(image, MAP_COLS, 7, 4);
+              const cloud = buildCloud(image, MAP_COLS, 2, 1);
               return cloud ? [{ ...cloud, code: GALLERY[index] }] : [];
             });
             if (next.length === GALLERY.length) setClouds(next);

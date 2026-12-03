@@ -135,12 +135,14 @@ function Mesh({
   shape = "cube",
   push,
   animate = true,
+  packed = false,
 }: {
   cloud: Cloud;
   look: HeroLook;
   shape?: VoxelShape;
   push?: RefObject<PointerPush | null>;
   animate?: boolean;
+  packed?: boolean;
 }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const dummy = useRef(new THREE.Object3D());
@@ -225,7 +227,7 @@ function Mesh({
     instanced.instanceMatrix.needsUpdate = true;
   });
 
-  const size = look === HERO_VOXEL.dustFine ? CUBE * 0.75 : CUBE;
+  const size = packed || look !== HERO_VOXEL.dustFine ? CUBE : CUBE * 0.75;
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, cloud.count]}>
       {shape === "sphere" ? (
@@ -245,12 +247,14 @@ export function DustFigure({
   shape = "cube",
   push,
   animate = true,
+  packed = false,
 }: {
   cloud: Cloud;
   spinStar?: boolean;
   shape?: VoxelShape;
   push?: RefObject<PointerPush | null>;
   animate?: boolean;
+  packed?: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
   const starPivot = useRef<THREE.Group>(null);
@@ -266,10 +270,10 @@ export function DustFigure({
 
   return (
     <group ref={group}>
-      <Mesh cloud={parts.body} look={HERO_LOOK} shape={shape} push={push} animate={animate} />
+      <Mesh cloud={parts.body} look={HERO_LOOK} shape={shape} push={push} animate={animate} packed={packed} />
       {parts.star && parts.origin ? (
         <group ref={starPivot} position={parts.origin}>
-          <Mesh cloud={parts.star} look={HERO_LOOK} shape={shape} />
+          <Mesh cloud={parts.star} look={HERO_LOOK} shape={shape} packed={packed} />
         </group>
       ) : null}
     </group>

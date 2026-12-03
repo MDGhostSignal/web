@@ -17,7 +17,7 @@ export default function XqPreviewPage() {
       <div className={styles.reformerPage}>
       <Section className={`${xq.landHero} ${styles.heroStage}`}>
         <ReformerBackdrop />
-        <Container className={xq.bandCopy}>
+        <Container className={`${xq.bandCopy} ${styles.heroCopy}`}>
           <p className={xq.kicker}>GHOSTSignal · XQ</p>
           <h1 className={xq.h1}>{XQ_LANDING.headline}</h1>
           <p className={styles.teaserMark}>Coming soon</p>
@@ -30,11 +30,8 @@ export default function XqPreviewPage() {
             leave your email to hear when it opens.
           </p>
         </Container>
-      </Section>
-
-      <Section className={xq.landBand}>
-        <Container className={styles.pairingRow}>
-          <div className={`${xq.bandCopy} ${styles.pairingCopy}`}>
+        <Container>
+          <div className={`${xq.bandCopy} ${styles.pairingAnchor}`}>
             <p className={xq.kicker}>Creators and brands</p>
             <h2 className={xq.h2}>
               The world is made,
@@ -54,7 +51,7 @@ export default function XqPreviewPage() {
         </Container>
       </Section>
 
-      <Section className={xq.landBand}>
+      <Section className={`${xq.landBand} ${styles.mapBand}`}>
         <Container className={xq.typeBlock}>
           <div className={xq.bandCopy}>
             <p className={xq.kicker}>The eight characters</p>
