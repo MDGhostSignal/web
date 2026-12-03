@@ -4,15 +4,29 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { useState } from "react";
 import * as THREE from "three";
 
+import xq from "@/app/experimental/xq/xq.module.css";
 import { ARCHETYPES, type ArchetypeCode } from "@/lib/xq/constants";
 import { useIsomorphicLayoutEffect } from "@/motion/useIsomorphicLayoutEffect";
 
 import { buildCloud, VOXEL_SRC, type Cloud } from "../ArchetypeVoxels";
 import { HERO_COLS, LockedHeroStatue, VOXEL_SCALE } from "../ArchitectVoxels";
 import { GALLERY } from "../PreviewMap";
+
 import styles from "./lineup.module.css";
 
 const HERO_BUILD = { cols: HERO_COLS, depth: 14, thickness: 10 } as const;
+
+/** Rounded tile fills from the original archetype SVGs. */
+const TILE: Record<ArchetypeCode, string> = {
+  "C-P-C": "#b6d9d9",
+  "C-P-L": "#eff5f1",
+  "C-S-C": "#ddd8f0",
+  "C-S-L": "#fff98d",
+  "X-P-C": "#aed9cc",
+  "X-P-L": "#fde7d1",
+  "X-S-C": "#f3ebd8",
+  "X-S-L": "#dae69c",
+};
 const OVERVIEW_ID = "xq-hero-overview";
 
 const STOPS = [
@@ -112,7 +126,8 @@ function HeroRow({ code, cloud }: { code: ArchetypeCode; cloud: Cloud | null }) 
 
   return (
     <article id={`xq-hero-${code}`} className={styles.row}>
-      <h2 className={styles.name}>{ARCHETYPES[code].name}</h2>
+      <div className={styles.band} style={{ background: TILE[code] }} aria-hidden="true" />
+      <h1 className={`${xq.h1} ${styles.name}`}>{ARCHETYPES[code].name}</h1>
       <div className={styles.figure}>
         {cloud && near ? (
           <Canvas
