@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 
 import { useIsomorphicLayoutEffect } from "@/motion/useIsomorphicLayoutEffect";
@@ -127,7 +127,19 @@ export const VOXEL_SCALE = {
   normal: "cube",
 } as const satisfies Record<string, VoxelShape>;
 
-function Mesh({ cloud, look, shape = "cube" }: { cloud: Cloud; look: HeroLook; shape?: VoxelShape }) {
+type PointerPush = { on: boolean; x: number; y: number; z: number };
+
+function Mesh({
+  cloud,
+  look,
+  shape = "cube",
+  push,
+}: {
+  cloud: Cloud;
+  look: HeroLook;
+  shape?: VoxelShape;
+  push?: RefObject<PointerPush | null>;
+}) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const dummy = useRef(new THREE.Object3D());
   const seeds = useRef<Float32Array | null>(null);
@@ -156,20 +168,54 @@ function Mesh({ cloud, look, shape = "cube" }: { cloud: Cloud; look: HeroLook; s
     if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
   }, [cloud]);
 
+  const shove = useRef<Float32Array | null>(null);
+  const influence = useRef(0);
+
   useFrame(({ clock }) => {
     const instanced = mesh.current;
     const drift = seeds.current;
-    if (look === HERO_VOXEL.solid || !instanced || !drift) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!instanced || !drift) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const driftOn = look !== HERO_VOXEL.solid && !reduced;
+    const pointer = push?.current;
+    if (!driftOn && !pointer) return;
+    if (!shove.current || shove.current.length !== cloud.count * 3) shove.current = new Float32Array(cloud.count * 3);
+    const offsets = shove.current;
+    influence.current += ((pointer?.on ? 1 : 0) - influence.current) * 0.04;
     const time = clock.getElapsedTime();
+    const radius = 28;
+    const strength = 16;
     for (let i = 0; i < cloud.count; i++) {
       const phase = drift[i * 3];
       const speed = drift[i * 3 + 1];
       const amp = drift[i * 3 + 2];
+      const baseX = cloud.positions[i * 3];
+      const baseY = cloud.positions[i * 3 + 1];
+      const baseZ = cloud.positions[i * 3 + 2];
+      let tx = 0;
+      let ty = 0;
+      let tz = 0;
+      if (pointer && influence.current > 0.001) {
+        const dx = baseX - pointer.x;
+        const dy = baseY - pointer.y;
+        const dz = baseZ - pointer.z;
+        const dist = Math.hypot(dx, dy, dz) || 0.001;
+        const falloff = Math.max(0, 1 - dist / radius);
+        const mag = strength * falloff * falloff * influence.current;
+        tx = (dx / dist) * mag;
+        ty = (dy / dist) * mag;
+        tz = (dz / dist) * mag * 0.35;
+      }
+      const ox = offsets[i * 3] + (tx - offsets[i * 3]) * 0.07;
+      const oy = offsets[i * 3 + 1] + (ty - offsets[i * 3 + 1]) * 0.07;
+      const oz = offsets[i * 3 + 2] + (tz - offsets[i * 3 + 2]) * 0.07;
+      offsets[i * 3] = ox;
+      offsets[i * 3 + 1] = oy;
+      offsets[i * 3 + 2] = oz;
       dummy.current.position.set(
-        cloud.positions[i * 3] + Math.sin(time * speed + phase) * amp,
-        cloud.positions[i * 3 + 1] + Math.cos(time * speed * 0.75 + phase) * amp,
-        cloud.positions[i * 3 + 2] + Math.sin(time * speed * 0.55 + phase * 1.4) * amp * 0.65,
+        baseX + (driftOn ? Math.sin(time * speed + phase) * amp : 0) + ox,
+        baseY + (driftOn ? Math.cos(time * speed * 0.75 + phase) * amp : 0) + oy,
+        baseZ + (driftOn ? Math.sin(time * speed * 0.55 + phase * 1.4) * amp * 0.65 : 0) + oz,
       );
       dummy.current.updateMatrix();
       instanced.setMatrixAt(i, dummy.current.matrix);
@@ -195,10 +241,12 @@ export function DustFigure({
   cloud,
   spinStar = false,
   shape = "cube",
+  push,
 }: {
   cloud: Cloud;
   spinStar?: boolean;
   shape?: VoxelShape;
+  push?: RefObject<PointerPush | null>;
 }) {
   const group = useRef<THREE.Group>(null);
   const starPivot = useRef<THREE.Group>(null);
@@ -214,7 +262,7 @@ export function DustFigure({
 
   return (
     <group ref={group}>
-      <Mesh cloud={parts.body} look={HERO_LOOK} shape={shape} />
+      <Mesh cloud={parts.body} look={HERO_LOOK} shape={shape} push={push} />
       {parts.star && parts.origin ? (
         <group ref={starPivot} position={parts.origin}>
           <Mesh cloud={parts.star} look={HERO_LOOK} shape={shape} />
@@ -228,10 +276,12 @@ export function LockedHeroStatue({
   cloud,
   spinStar = false,
   shape = "cube",
+  push,
 }: {
   cloud: Cloud;
   spinStar?: boolean;
   shape?: VoxelShape;
+  push?: RefObject<PointerPush | null>;
 }) {
   const group = useRef<THREE.Group>(null);
   const drag = useRef({ active: false, x: 0, yaw: 0 });
@@ -263,7 +313,27 @@ export function LockedHeroStatue({
         drag.current.x = event.clientX;
       }}
     >
-      <DustFigure cloud={cloud} spinStar={spinStar} shape={shape} />
+      <DustFigure cloud={cloud} spinStar={spinStar} shape={shape} push={push} />
+      {push ? (
+        <mesh
+          onPointerMove={(event) => {
+            const node = group.current;
+            const pointer = push.current;
+            if (!node || !pointer) return;
+            const local = node.worldToLocal(event.point.clone());
+            pointer.on = true;
+            pointer.x = local.x;
+            pointer.y = local.y;
+            pointer.z = local.z;
+          }}
+          onPointerLeave={() => {
+            if (push.current) push.current.on = false;
+          }}
+        >
+          <planeGeometry args={[cloud.reachX * 2.2, cloud.reachY * 2.2]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      ) : null}
     </group>
   );
 }
@@ -272,6 +342,7 @@ export function ArchitectVoxels() {
   const { code } = useHeroFigure();
   const [cloud, setCloud] = useState<Cloud | null>(null);
   const cache = useRef(new Map<string, Cloud>());
+  const push = useRef<PointerPush>({ on: false, x: 0, y: 0, z: 0 });
 
   useIsomorphicLayoutEffect(() => {
     const cached = cache.current.get(code);
@@ -306,7 +377,7 @@ export function ArchitectVoxels() {
           <ambientLight intensity={0.85} />
           <directionalLight position={[40, 60, 80]} intensity={1.6} />
           <directionalLight position={[-50, 10, -30]} intensity={0.45} />
-          <LockedHeroStatue cloud={cloud} spinStar={code === "X-S-L"} shape={VOXEL_SCALE.hero} />
+          <LockedHeroStatue cloud={cloud} spinStar={code === "X-S-L"} shape={VOXEL_SCALE.hero} push={push} />
         </Canvas>
       ) : null}
     </div>
