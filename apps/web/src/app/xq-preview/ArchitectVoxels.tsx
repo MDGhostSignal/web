@@ -27,7 +27,7 @@ export const HERO_VOXEL = {
 
 type HeroLook = (typeof HERO_VOXEL)[keyof typeof HERO_VOXEL];
 
-/** Locked hero look: dust cloud, cubes at 75% of the solid voxel size. */
+/** Locked hero look: dust cloud, voxels at 75% of the solid voxel size. */
 export const HERO_LOOK: HeroLook = HERO_VOXEL.dustFine;
 const CUBE = 1.05;
 
@@ -115,7 +115,19 @@ function splitStar(cloud: Cloud) {
   return { body: take(bodyIds, null), star: starIds.length ? take(starIds, origin) : null, origin };
 }
 
-function Mesh({ cloud, look }: { cloud: Cloud; look: HeroLook }) {
+export type VoxelShape = "cube" | "sphere";
+
+/**
+ * Locked archetype depiction.
+ * Hero scale is a sphere per voxel. Normal scale is a cube per voxel.
+ * Record: docs/XQ_ARCHETYPE_VOXELS.md
+ */
+export const VOXEL_SCALE = {
+  hero: "sphere",
+  normal: "cube",
+} as const satisfies Record<string, VoxelShape>;
+
+function Mesh({ cloud, look, shape = "cube" }: { cloud: Cloud; look: HeroLook; shape?: VoxelShape }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const dummy = useRef(new THREE.Object3D());
   const seeds = useRef<Float32Array | null>(null);
@@ -165,27 +177,69 @@ function Mesh({ cloud, look }: { cloud: Cloud; look: HeroLook }) {
     instanced.instanceMatrix.needsUpdate = true;
   });
 
+  const size = look === HERO_VOXEL.dustFine ? CUBE * 0.75 : CUBE;
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, cloud.count]}>
-      <boxGeometry args={[look === HERO_VOXEL.dustFine ? CUBE * 0.75 : CUBE, look === HERO_VOXEL.dustFine ? CUBE * 0.75 : CUBE, look === HERO_VOXEL.dustFine ? CUBE * 0.75 : CUBE]} />
+      {shape === "sphere" ? (
+        <sphereGeometry args={[size / 2, 8, 6]} />
+      ) : (
+        <boxGeometry args={[size, size, size]} />
+      )}
       <meshStandardMaterial roughness={0.62} metalness={0.08} />
     </instancedMesh>
   );
 }
 
-export function LockedHeroStatue({ cloud, spinStar = false }: { cloud: Cloud; spinStar?: boolean }) {
+/** Dust-fine statue in cloud space. Callers apply their own scale. */
+export function DustFigure({
+  cloud,
+  spinStar = false,
+  shape = "cube",
+}: {
+  cloud: Cloud;
+  spinStar?: boolean;
+  shape?: VoxelShape;
+}) {
   const group = useRef<THREE.Group>(null);
   const starPivot = useRef<THREE.Group>(null);
-  const drag = useRef({ active: false, x: 0, yaw: 0 });
   const parts = spinStar ? splitStar(cloud) : { body: cloud, star: null, origin: null };
 
   useFrame(({ clock }) => {
     const node = group.current;
     if (!node) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const auto = reduced ? 0 : Math.sin(clock.getElapsedTime() * 0.22) * 0.22;
-    node.rotation.y = auto + drag.current.yaw;
+    node.rotation.y = reduced ? 0 : Math.sin(clock.getElapsedTime() * 0.22) * 0.22;
     if (starPivot.current) starPivot.current.rotation.z = reduced ? 0 : clock.getElapsedTime() * 0.35;
+  });
+
+  return (
+    <group ref={group}>
+      <Mesh cloud={parts.body} look={HERO_LOOK} shape={shape} />
+      {parts.star && parts.origin ? (
+        <group ref={starPivot} position={parts.origin}>
+          <Mesh cloud={parts.star} look={HERO_LOOK} shape={shape} />
+        </group>
+      ) : null}
+    </group>
+  );
+}
+
+export function LockedHeroStatue({
+  cloud,
+  spinStar = false,
+  shape = "cube",
+}: {
+  cloud: Cloud;
+  spinStar?: boolean;
+  shape?: VoxelShape;
+}) {
+  const group = useRef<THREE.Group>(null);
+  const drag = useRef({ active: false, x: 0, yaw: 0 });
+
+  useFrame(() => {
+    const node = group.current;
+    if (!node) return;
+    node.rotation.y = drag.current.yaw;
   });
 
   const scale = HERO_HEIGHT / (cloud.reachY * 2);
@@ -209,12 +263,7 @@ export function LockedHeroStatue({ cloud, spinStar = false }: { cloud: Cloud; sp
         drag.current.x = event.clientX;
       }}
     >
-      <Mesh cloud={parts.body} look={HERO_LOOK} />
-      {parts.star && parts.origin ? (
-        <group ref={starPivot} position={parts.origin}>
-          <Mesh cloud={parts.star} look={HERO_LOOK} />
-        </group>
-      ) : null}
+      <DustFigure cloud={cloud} spinStar={spinStar} shape={shape} />
     </group>
   );
 }
@@ -257,7 +306,7 @@ export function ArchitectVoxels() {
           <ambientLight intensity={0.85} />
           <directionalLight position={[40, 60, 80]} intensity={1.6} />
           <directionalLight position={[-50, 10, -30]} intensity={0.45} />
-          <LockedHeroStatue cloud={cloud} spinStar={code === "X-S-L"} />
+          <LockedHeroStatue cloud={cloud} spinStar={code === "X-S-L"} shape={VOXEL_SCALE.hero} />
         </Canvas>
       ) : null}
     </div>

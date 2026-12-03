@@ -39,4 +39,7 @@
 - Map figures are the half-voxel build of those characters, with a lift and drop shadow on hover.
 - Pairing orbit next to the second headline was removed.
 - New page `/xq-preview/characters` shows all eight at the locked hero look.
+- Map figures now use that same dust-fine build. The characters page shows each one at the hero’s on-screen size, one figure per screen.
+- `/xq-preview/characters` ends with one normal-scale row of all eight, and a fixed right-hand dot nav jumps to each character and to that row.
+- Locked depiction, recorded in `docs/XQ_ARCHETYPE_VOXELS.md` and `VOXEL_SCALE`: hero scale is a sphere per voxel, normal scale is a cube per voxel. Preview hero and the large characters use spheres. The map and the characters-page row use cubes. The spheres test route was removed.
 - Files: `apps/web/src/app/xq-preview/**`, `apps/web/src/app/xq-preview/characters/**`.

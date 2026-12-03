@@ -14,14 +14,12 @@ export default function XqCharacterVoxelsPage() {
           <p className={xq.kicker}>GhostSignal · XQ</p>
           <h1 className={xq.h1}>The eight, in dust</h1>
           <p className={xq.body}>
-            Each character uses the locked hero voxel: the same size, the same drifting pixels, and the same slow turn.
+            Hero size uses a sphere for each voxel. The row at the bottom uses a cube for each voxel.
           </p>
         </Container>
       </Section>
       <Section className={xq.landBand}>
-        <Container>
-          <CharacterLineup />
-        </Container>
+        <CharacterLineup />
       </Section>
     </XqFrame>
   );

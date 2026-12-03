@@ -1,0 +1,16 @@
+# XQ archetype voxels (locked)
+
+This is how the eight archetypes are drawn on the website.
+
+Both scales use the locked dust-fine cloud: drifting voxels at 75% of the solid voxel size, sample width 225, depth 14, thickness 10. The Architect star spins. Reduced motion turns the drift and the spin off.
+
+| Scale | Where | Voxel |
+|---|---|---|
+| Hero | Preview hero, `/xq-preview/characters` large figures | Sphere |
+| Normal | Preview map, the characters-page row labeled “All eight” | Cube |
+
+The code lock is `VOXEL_SCALE` in `apps/web/src/app/xq-preview/ArchitectVoxels.tsx`.
+
+`solid` and `dust` stay in that file as earlier looks. They are not the depiction.
+
+Source silhouettes: `apps/web/public/images/xq-preview/voxels/`.

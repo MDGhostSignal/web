@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import * as THREE from "three";
 
@@ -194,41 +194,7 @@ type MapCloud = {
   reachY: number;
 };
 
-function MapFigureMesh({ cloud }: { cloud: MapCloud }) {
-  const group = useRef<THREE.Group>(null);
-  const mesh = useRef<THREE.InstancedMesh>(null);
-
-  useIsomorphicLayoutEffect(() => {
-    const instanced = mesh.current;
-    if (!instanced) return;
-    const dummy = new THREE.Object3D();
-    const color = new THREE.Color();
-    for (let i = 0; i < cloud.count; i++) {
-      dummy.position.set(cloud.positions[i * 3], cloud.positions[i * 3 + 1], cloud.positions[i * 3 + 2]);
-      dummy.updateMatrix();
-      instanced.setMatrixAt(i, dummy.matrix);
-      color.setRGB(cloud.colors[i * 3], cloud.colors[i * 3 + 1], cloud.colors[i * 3 + 2]);
-      instanced.setColorAt(i, color);
-    }
-    instanced.instanceMatrix.needsUpdate = true;
-    if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
-  }, [cloud]);
-
-  useFrame(({ clock }) => {
-    if (!group.current) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    group.current.rotation.y = reduced ? 0 : Math.sin(clock.getElapsedTime() * 0.22) * 0.08;
-  });
-
-  return (
-    <group ref={group}>
-      <instancedMesh ref={mesh} args={[undefined, undefined, cloud.count]}>
-        <boxGeometry args={[1.05, 1.05, 1.05]} />
-        <meshStandardMaterial roughness={0.62} metalness={0.08} />
-      </instancedMesh>
-    </group>
-  );
-}
+type DustFigureProps = { cloud: MapCloud; spinStar?: boolean; shape?: "cube" | "sphere" };
 
 function shadowTexture() {
   const canvas = document.createElement("canvas");
@@ -253,6 +219,7 @@ function MapPlacement({
   scale,
   active,
   shadowMap,
+  Figure,
 }: {
   cloud: MapCloud;
   x: number;
@@ -260,6 +227,7 @@ function MapPlacement({
   scale: number;
   active: boolean;
   shadowMap: THREE.Texture | null;
+  Figure: ComponentType<DustFigureProps>;
 }) {
   const group = useRef<THREE.Group>(null);
   const shadow = useRef<THREE.Mesh>(null);
@@ -287,13 +255,21 @@ function MapPlacement({
         </mesh>
       ) : null}
       <group ref={group} position={[x, y, 0]} scale={scale}>
-        <MapFigureMesh cloud={cloud} />
+        <Figure cloud={cloud} spinStar={cloud.code === "X-S-L"} shape="cube" />
       </group>
     </>
   );
 }
 
-function MapScene({ clouds, active }: { clouds: MapCloud[]; active: ArchetypeCode | null }) {
+function MapScene({
+  clouds,
+  active,
+  Figure,
+}: {
+  clouds: MapCloud[];
+  active: ArchetypeCode | null;
+  Figure: ComponentType<DustFigureProps>;
+}) {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
   const worldW = 10;
@@ -330,6 +306,7 @@ function MapScene({ clouds, active }: { clouds: MapCloud[]; active: ArchetypeCod
             scale={scale}
             active={active === cloud.code}
             shadowMap={shadowMap.current}
+            Figure={Figure}
           />
         );
       })}
@@ -339,46 +316,51 @@ function MapScene({ clouds, active }: { clouds: MapCloud[]; active: ArchetypeCod
 
 function MapVoxelLayer({ active }: { active: ArchetypeCode | null }) {
   const [clouds, setClouds] = useState<MapCloud[] | null>(null);
+  const [Figure, setFigure] = useState<ComponentType<DustFigureProps> | null>(null);
 
   useIsomorphicLayoutEffect(() => {
     let running = true;
-    import("./ArchetypeVoxels").then(({ buildCloud, VOXEL_SRC, MAP_COLS }) => {
-      Promise.all(
-        GALLERY.map(
-          (code) =>
-            new Promise<HTMLImageElement>((resolve, reject) => {
-              const img = new Image();
-              img.onload = () => resolve(img);
-              img.onerror = () => reject(new Error(code));
-              img.src = VOXEL_SRC[code];
-            }),
-        ),
-      )
-        .then((images) => {
-          if (!running) return;
-          const next = images.flatMap((image, index) => {
-            const cloud = buildCloud(image, MAP_COLS, 7, 4);
-            return cloud ? [{ ...cloud, code: GALLERY[index] }] : [];
-          });
-          if (next.length === GALLERY.length) setClouds(next);
-        })
-        .catch(() => {});
-    });
+    Promise.all([import("./ArchetypeVoxels"), import("./ArchitectVoxels")]).then(
+      ([{ buildCloud, VOXEL_SRC }, voxels]) => {
+        if (!running) return;
+        setFigure(() => voxels.DustFigure);
+        Promise.all(
+          GALLERY.map(
+            (code) =>
+              new Promise<HTMLImageElement>((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error(code));
+                img.src = VOXEL_SRC[code];
+              }),
+          ),
+        )
+          .then((images) => {
+            if (!running) return;
+            const next = images.flatMap((image, index) => {
+              const cloud = buildCloud(image, voxels.HERO_COLS, 14, 10);
+              return cloud ? [{ ...cloud, code: GALLERY[index] }] : [];
+            });
+            if (next.length === GALLERY.length) setClouds(next);
+          })
+          .catch(() => {});
+      },
+    );
     return () => {
       running = false;
     };
   }, []);
 
-  if (!clouds) return null;
+  if (!clouds || !Figure) return null;
   return (
     <div className={styles.mapVoxels}>
       <Canvas
         gl={{ alpha: true, antialias: true }}
         orthographic
         camera={{ position: [0, 0, 30], zoom: 1, near: -40, far: 40 }}
-        dpr={[1, 1.25]}
+        dpr={1}
       >
-        <MapScene clouds={clouds} active={active} />
+        <MapScene clouds={clouds} active={active} Figure={Figure} />
       </Canvas>
     </div>
   );
