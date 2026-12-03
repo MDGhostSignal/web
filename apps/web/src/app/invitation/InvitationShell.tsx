@@ -126,7 +126,9 @@ export function InvitationShell({ features, quote, founders }: Props) {
           <ScrollFadeUp index={0} duration={1.6}>
             <p className={styles.eyebrow}>Proof</p>
           </ScrollFadeUp>
-          <ScrollFadeUp index={1} duration={1.6}>
+          <p className={styles.proofCampaigns}>Some of our completed campaigns</p>
+          <ProofPairs />
+          <ScrollFadeUp index={1} duration={1.6} className={styles.proofWork}>
             <h2 className={styles.sectionTitle}>What the work has done</h2>
           </ScrollFadeUp>
           <div className={styles.featuresGrid}>
@@ -158,7 +160,6 @@ export function InvitationShell({ features, quote, founders }: Props) {
           <p className={styles.proofCloser}>
             We are early. We are growing. We are learning.
           </p>
-          <ProofPairs />
         </Container>
       </Section>
 

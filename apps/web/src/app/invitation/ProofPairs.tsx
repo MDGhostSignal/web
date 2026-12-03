@@ -12,16 +12,6 @@ import {
 } from "./RosterCarousel";
 import styles from "./page.module.css";
 
-const GCN: Client = {
-  kind: "brand",
-  name: "Global Counseling Network",
-  slug: "global-counseling-network",
-  logo: "/images/brand/gcn-brandmark-black1.svg",
-  banner: "/images/invitation/roster/global-counseling-network-bg.jpg",
-  bannerPosition: "center 30%",
-  blurb: "Care for people, built to last.",
-};
-
 const PAIRS: Array<{
   creator: string;
   brand: Client;
@@ -31,14 +21,14 @@ const PAIRS: Array<{
   {
     creator: "sunshine-in-my-nest",
     brand: rosterBySlug("tektones")!,
-    figure: "Positive",
-    outcome: "Conversions still coming in",
+    figure: "",
+    outcome: "The brand likes the audience",
   },
   {
     creator: "the-habit",
-    brand: GCN,
-    figure: "1.5×",
-    outcome: "Return · 50% traffic lift",
+    brand: rosterBySlug("etkin-designs")!,
+    figure: "3×",
+    outcome: "Website traffic lift",
   },
   {
     creator: "biblical-mind",
@@ -107,7 +97,8 @@ export function ProofPairs() {
               <PairCard client={pair.brand} place={flipped ? "front" : "back"} />
             </button>
             <p className={styles.pairOutcome}>
-              <span className={styles.pairFigure}>{pair.figure}</span>
+              <span className={styles.pairRule} aria-hidden="true" />
+              {pair.figure ? <span className={styles.pairFigure}>{pair.figure}</span> : null}
               <span className={styles.pairOutcomeLabel}>{pair.outcome}</span>
             </p>
           </li>

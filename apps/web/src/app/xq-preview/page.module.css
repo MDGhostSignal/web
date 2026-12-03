@@ -6,6 +6,19 @@
   position: relative;
 }
 
+/* Status chip, not a section heading. Sits under the hero title so the page reads as a preview. */
+.teaserMark {
+  margin: 0;
+  padding: calc(var(--gs-n-6) * var(--gs-px)) calc(var(--gs-n-14) * var(--gs-px));
+  border: 1px dashed currentcolor;
+  border-radius: calc(var(--gs-radius-full) * var(--gs-px));
+  font-size: calc(var(--gs-font-size-xs) * var(--gs-px));
+  font-weight: var(--gs-font-weight-medium);
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
 .reformerPage > section {
   position: relative;
   z-index: 1;

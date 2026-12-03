@@ -19,7 +19,7 @@ export default function XqPreviewPage() {
         <Container className={xq.bandCopy}>
           <p className={xq.kicker}>GHOSTSignal · XQ</p>
           <h1 className={xq.h1}>{XQ_LANDING.headline}</h1>
-          <h2 className={xq.h2}>Under Construction.</h2>
+          <p className={styles.teaserMark}>Coming soon</p>
           <p className={xq.lede}>
             One analysis, in two parts. Part One names the values your company already
             holds. Part Two shows the kind of partner you are.
@@ -35,7 +35,11 @@ export default function XqPreviewPage() {
         <Container className={styles.pairingRow}>
           <div className={`${xq.bandCopy} ${styles.pairingCopy}`}>
             <p className={xq.kicker}>Creators and brands</p>
-            <h2 className={xq.h2}>The world is made in the pairing</h2>
+            <h2 className={xq.h2}>
+              The world is made,
+              <br />
+              in the pairing
+            </h2>
             <p className={xq.body}>
               A brand and a creator can share an audience and still miss each other entirely.
             </p>

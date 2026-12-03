@@ -161,7 +161,9 @@
 .proofSection {
   position: relative;
   z-index: 0;
-  padding: calc(var(--gs-n-80) * var(--gs-px)) var(--edge-pad);
+  /* Tighter top: the band above already carries its own bottom padding. */
+  padding: calc(var(--gs-n-32) * var(--gs-px)) var(--edge-pad)
+    calc(var(--gs-n-80) * var(--gs-px));
   /* The pair cards are taken out of flow. Clip them to this band so
    * they cannot paint over the quote, founders, or Snowdrift below. */
   overflow: clip;
@@ -182,7 +184,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: calc(var(--gs-n-24) * var(--gs-px));
-  margin: calc(var(--gs-n-28) * var(--gs-px)) 0 0;
+  margin: calc(var(--gs-n-12) * var(--gs-px)) 0 0;
   padding: 0;
   width: 100%;
   max-width: calc(var(--gs-n-1536) * var(--gs-px));
@@ -194,14 +196,14 @@
 .pairRow {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   min-width: 0;
 }
 
 .pairDeck {
   position: relative;
   width: 100%;
-  height: calc(var(--gs-n-448) * var(--gs-px));
+  height: calc(var(--gs-n-384) * var(--gs-px));
   margin: 0;
   padding: 0;
   border: 0;
@@ -248,8 +250,17 @@
   flex-direction: column;
   align-items: center;
   gap: calc(var(--gs-n-6) * var(--gs-px));
-  margin: calc(var(--gs-n-16) * var(--gs-px)) 0 0;
+  margin: 0;
+  width: var(--card-w);
+  max-width: 100%;
   text-align: center;
+}
+
+.pairRule {
+  display: block;
+  width: calc(var(--gs-stroke-width) * var(--gs-px));
+  height: calc(var(--gs-n-36) * var(--gs-px));
+  background: var(--gs-tw-violet-500);
 }
 
 .pairFigure {
@@ -282,6 +293,19 @@
   line-height: 1.5;
   font-weight: var(--gs-font-weight-medium, 500);
   letter-spacing: -0.01em;
+}
+
+.proofWork {
+  margin-top: calc(var(--gs-n-48) * var(--gs-px));
+}
+
+.proofCampaigns {
+  margin: 0;
+  font-size: var(--gs-text-sm-size);
+  font-weight: var(--gs-font-weight-medium, 500);
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
 .proofWhere,
@@ -1362,9 +1386,13 @@
   }
 
   .aboutSection,
-  .proofSection,
   .rosterSection {
     padding: calc(var(--gs-n-56) * var(--gs-px)) var(--edge-pad);
+  }
+
+  .proofSection {
+    padding: calc(var(--gs-n-24) * var(--gs-px)) var(--edge-pad)
+      calc(var(--gs-n-56) * var(--gs-px));
   }
 
   .quoteSection {
