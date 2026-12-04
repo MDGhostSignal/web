@@ -274,8 +274,9 @@ export function InvitationShell({ features, quote, founders, backdrop, headline 
             </ScrollFadeUp>
             <ScrollFadeUp index={3} duration={1.6}>
               <p className={styles.snowdriftLede}>
-                Snowdrift is where we gather thoughts and insights for a
-                community of world makers.
+                Snowdrift is where we gather thoughts and insights
+                <br />
+                for a community of world makers.
               </p>
             </ScrollFadeUp>
             <ScrollFadeUp index={4} duration={1.6}>

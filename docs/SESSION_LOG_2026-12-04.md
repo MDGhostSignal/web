@@ -12,6 +12,7 @@
 - Shared shell for `/invitation` and `/invitation/creators`. No separate creators markup.
 - XQ map and wordmark removed. Architect voxel sits in front of a 1024px outline, the same width as the Snowdrift card. The outline hugs the copy: top near the raised elbow, bottom one pad under the button.
 - Headline is theme 4xl bold. Body copy is founder-bio size and wraps to the headline width. Button reads "Learn about the XQ".
+- Snowdrift lede breaks after "insights". Repeat Buys has the violet line "Audiences have responded".
 - Snowdrift card: "Check out Snowdrift", the world-makers line, "Join us and be part of a bright future.", button "I'm in."
 - Files: `InvitationShell.tsx`, `invitation/page.module.css`.
 

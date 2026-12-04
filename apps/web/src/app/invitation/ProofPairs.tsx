@@ -22,7 +22,7 @@ const PAIRS: Array<{
     creator: "sunshine-in-my-nest",
     brand: rosterBySlug("tektones")!,
     figure: "Repeat Buys",
-    outcome: "",
+    outcome: "Audiences have responded",
   },
   {
     creator: "the-habit",
