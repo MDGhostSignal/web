@@ -153,6 +153,14 @@ export const CONTACT_STEPPER_STEP_KEYS = [
  *  sanitizeLifecycleSteps does not drop the ticks. */
 export const ART19_MIGRATION_STEPS = [
   {
+    key: "art19_check_programmatic",
+    label: "Check with creator re-programmatic.",
+  },
+  {
+    key: "art19_default_ad_markers",
+    label: "Check With Creator Re: Default Ad Markers",
+  },
+  {
     key: "art19_a19_form",
     label: "A19Form",
     href: "https://art19.zendesk.com/hc/en-us/requests/new",
@@ -161,10 +169,6 @@ export const ART19_MIGRATION_STEPS = [
   {
     key: "art19_owner_4_creator",
     label: "4 & Creator as 'Owner'",
-  },
-  {
-    key: "art19_default_ad_markers",
-    label: "Default Ad Markers (Pre & Post)",
   },
 ] as const;
 

@@ -13,8 +13,9 @@ import { MigrationGuide } from "./MigrationGuide";
 import styles from "./migration.module.css";
 
 /**
- * /studio/migration — ART19 Tutorial. Two chapters: the move
- * checklist, then inserting ad markers. Checklist state persists per
+ * /studio/migration — ART19 Tutorial. Three chapters: the move
+ * checklist, inserting ad markers, then the programmatic ad pool.
+ * Checklist state persists per
  * device (localStorage) inside MigrationGuide.
  */
 export default async function StudioMigrationPage() {

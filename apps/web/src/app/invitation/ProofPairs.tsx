@@ -21,8 +21,8 @@ const PAIRS: Array<{
   {
     creator: "sunshine-in-my-nest",
     brand: rosterBySlug("tektones")!,
-    figure: "",
-    outcome: "The brand likes the audience",
+    figure: "Repeat Buys",
+    outcome: "",
   },
   {
     creator: "the-habit",
@@ -99,7 +99,9 @@ export function ProofPairs() {
             <p className={styles.pairOutcome}>
               <span className={styles.pairRule} aria-hidden="true" />
               {pair.figure ? <span className={styles.pairFigure}>{pair.figure}</span> : null}
-              <span className={styles.pairOutcomeLabel}>{pair.outcome}</span>
+              {pair.outcome ? (
+                <span className={styles.pairOutcomeLabel}>{pair.outcome}</span>
+              ) : null}
             </p>
           </li>
         );

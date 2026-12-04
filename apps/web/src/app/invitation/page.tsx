@@ -1,3 +1,5 @@
+import { SplitLinesReveal } from "@/motion/SplitLinesReveal";
+
 import { InvitationShell } from "./InvitationShell";
 import { INVITATION_FOUNDERS } from "./invitationShared";
 
@@ -38,6 +40,14 @@ export default function InvitationPage() {
       features={FEATURES}
       quote="We help brands zoom in on the right people."
       founders={INVITATION_FOUNDERS}
+      headline={
+        <>
+          <SplitLinesReveal duration={2}>For Brands</SplitLinesReveal>
+          <SplitLinesReveal duration={2} delay={0.3}>
+            who create delight.
+          </SplitLinesReveal>
+        </>
+      }
     />
   );
 }

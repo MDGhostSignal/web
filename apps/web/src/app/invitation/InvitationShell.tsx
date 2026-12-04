@@ -38,6 +38,11 @@ type Props = {
   features: readonly InvitationFeature[];
   /** Pull-quote text without surrounding quotation marks. */
   quote: string;
+  /**
+   * Hero headline. Defaults to the shared invitation line.
+   * The brand page passes its own.
+   */
+  headline?: ReactNode;
   founders: readonly InvitationFounder[];
   /** Hero plate behind the invitation. Defaults to the pointer-reactive clouds. */
   backdrop?: ReactNode;
@@ -48,7 +53,7 @@ type Props = {
  * render this with different features + quote only — markup and CSS
  * stay identical so styling cannot drift.
  */
-export function InvitationShell({ features, quote, founders, backdrop }: Props) {
+export function InvitationShell({ features, quote, founders, backdrop, headline }: Props) {
   return (
     <main className={styles.page}>
       <SiteHeader links={navLinks} />
@@ -71,14 +76,18 @@ export function InvitationShell({ features, quote, founders, backdrop }: Props) 
           </ScrollFadeUp>
           <div className={styles.morse} aria-hidden="true" />
           <h1 className={styles.heroHeadline}>
-            <SplitLinesReveal duration={2}>
-              You&rsquo;re invited
-            </SplitLinesReveal>
-            <SplitLinesReveal duration={2} delay={0.3}>
-              <span>
-                to <BrandedGhostSignal />!
-              </span>
-            </SplitLinesReveal>
+            {headline ?? (
+              <>
+                <SplitLinesReveal duration={2}>
+                  You&rsquo;re invited
+                </SplitLinesReveal>
+                <SplitLinesReveal duration={2} delay={0.3}>
+                  <span>
+                    to <BrandedGhostSignal />!
+                  </span>
+                </SplitLinesReveal>
+              </>
+            )}
           </h1>
           <ScrollFadeUp index={1} duration={1.8}>
             <p className={styles.heroLede}>

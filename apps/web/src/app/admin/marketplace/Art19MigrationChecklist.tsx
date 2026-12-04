@@ -15,7 +15,7 @@ type Props = {
 };
 
 /**
- * Three-tick ART19 platform-migration checklist. Lives under the
+ * ART19 platform-migration checklist. Lives under the
  * marketplace lifecycle stepper on an expanded creator row. Stored in
  * `lifecycle_steps` (same jsonb as onboarding) but not counted toward
  * onboarding progress.

@@ -1,8 +1,9 @@
 /* /studio/migration — ART19 Tutorial.
  *
- * Two chapters, top to bottom:
+ * Three chapters, top to bottom:
  *   1. Two-step move checklist (Pre-Move Cataloging, Making the Switch)
  *   2. Inserting ad markers on ART19
+ *   3. Programmatic ad pool
  *
  * Step identity: both steps use GhostSignal brand purple. Each card
  * carries --step-accent / --step-tint / --step-line. */
@@ -34,7 +35,7 @@
 
 .chapters {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   position: sticky;
   top: 0;
@@ -698,6 +699,60 @@
   height: auto;
 }
 
+/* Narrow platform crops. The marker screenshots stay full-bleed;
+   these keep their own frame so a sidebar shot is not stretched. */
+.tutorialShotFit {
+  max-width: 280px;
+}
+
+.tutorialShotWide {
+  max-width: 720px;
+}
+
+.tutorialDefs {
+  margin: 0;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tutorialDef {
+  margin: 0;
+}
+
+.tutorialDef dt {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--studio-text-primary);
+}
+
+.tutorialDef dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--studio-text-secondary);
+  line-height: 1.6;
+}
+
+.tutorialProse {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tutorialOptions {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--studio-text-primary);
+  line-height: 1.5;
+}
+
 .tutorialShotCaption {
   margin: 0;
   padding: 8px 12px 10px;
@@ -816,5 +871,12 @@
     min-width: 680px;
     width: 680px;
     max-width: none;
+  }
+
+  .tutorialShotFit .tutorialShotImg,
+  .tutorialShotWide .tutorialShotImg {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
   }
 }

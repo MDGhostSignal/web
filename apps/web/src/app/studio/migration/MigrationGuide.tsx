@@ -355,6 +355,14 @@ export function MigrationGuide({
             <span className={styles.chapterNameShort}>Markers</span>
           </span>
         </a>
+        <a className={styles.chapter} href="#programmatic">
+          <span className={styles.chapterNum}>3</span>
+          <span className={styles.chapterText}>
+            <span className={styles.chapterLabel}>Also</span>
+            <span className={styles.chapterName}>Programmatic Ad Pool</span>
+            <span className={styles.chapterNameShort}>Ad pool</span>
+          </span>
+        </a>
       </nav>
 
       <section
@@ -574,6 +582,136 @@ export function MigrationGuide({
             </li>
           ))}
         </ol>
+      </section>
+
+      <section
+        id="programmatic"
+        className={styles.tutorial}
+        aria-labelledby="art19-programmatic-title"
+      >
+        <header className={styles.tutorialHead}>
+          <p className={styles.eyebrow}>3 · Programmatic</p>
+          <h2 id="art19-programmatic-title" className={styles.tutorialTitle}>
+            Programmatic Ad Pool
+          </h2>
+        </header>
+
+        <ol className={styles.tutorialSteps}>
+          <li className={styles.tutorialStep}>
+            <div className={styles.tutorialStepText}>
+              <span className={styles.tutorialStepNumber} aria-hidden="true">
+                1
+              </span>
+              <p className={styles.tutorialStepBody}>
+                You indicate to us whether you&rsquo;d like A19 programmatic
+                ads.
+              </p>
+            </div>
+          </li>
+
+          <li className={styles.tutorialStep}>
+            <div className={styles.tutorialStepText}>
+              <span className={styles.tutorialStepNumber} aria-hidden="true">
+                2
+              </span>
+              <p className={styles.tutorialStepBody}>
+                If so, this opens up the brands section on the left column.
+              </p>
+            </div>
+            <figure className={`${styles.tutorialShot} ${styles.tutorialShotFit}`}>
+              <Image
+                src="/images/studio/art19-tutorial/programmatic-brands-nav.png"
+                alt="ART19 left column with Brands open: Pending Brands, Managed Brands, and Categories."
+                width={171}
+                height={320}
+                className={styles.tutorialShotImg}
+              />
+            </figure>
+          </li>
+
+          <li className={styles.tutorialStep}>
+            <div className={styles.tutorialStepText}>
+              <span className={styles.tutorialStepNumber} aria-hidden="true">
+                3
+              </span>
+              <p className={styles.tutorialStepBody}>
+                Click on <strong>&lsquo;categories&rsquo;</strong>; these need
+                setting as <strong>&lsquo;approved&rsquo;</strong>,{" "}
+                <strong>&lsquo;review&rsquo;</strong>, or{" "}
+                <strong>&lsquo;blocked&rsquo;</strong>.
+              </p>
+            </div>
+            <figure className={`${styles.tutorialShot} ${styles.tutorialShotWide}`}>
+              <Image
+                src="/images/studio/art19-tutorial/programmatic-categories.png"
+                alt="ART19 category rows with Review and Blocked counts, from Arts and Entertainment through Home and Garden."
+                width={622}
+                height={267}
+                className={styles.tutorialShotImg}
+              />
+            </figure>
+            <dl className={styles.tutorialDefs}>
+              <div className={styles.tutorialDef}>
+                <dt>Approved</dt>
+                <dd>Every brand in that category is auto-placed into your safe brands.</dd>
+              </div>
+              <div className={styles.tutorialDef}>
+                <dt>Blocked</dt>
+                <dd>Every brand in that category is auto-blocked from your safe brands.</dd>
+              </div>
+              <div className={styles.tutorialDef}>
+                <dt>Review</dt>
+                <dd>
+                  Every brand in that category goes into the &lsquo;Pending
+                  Brands&rsquo; section (also on the left column) for you to
+                  either &lsquo;approve&rsquo; or &lsquo;decline&rsquo;. This
+                  is an easy process, and the brand&rsquo;s URL is provided
+                  for you to check out. (Note: Brands are auto-approved if
+                  left un-reviewed for 5 days, so we recommend reviewing
+                  pending brands 2 times per week so nothing slips through).
+                </dd>
+              </div>
+            </dl>
+          </li>
+        </ol>
+
+        <div className={styles.tutorialProse}>
+          <p className={styles.tutorialStepBody}>
+            The current network default categories are a lot of
+            &lsquo;review&rsquo;, some &lsquo;blocked&rsquo;, and none
+            &lsquo;approved&rsquo;, which you will inherit as a starting
+            point and can change as you wish. The benefit of
+            &lsquo;review&rsquo; is that it gives you control over specific
+            brands. The downside is that it requires review regularly. The
+            benefit of a definitive &lsquo;yes&rsquo; or &lsquo;no&rsquo; is
+            it is less reviewing, though with less control. So there is a
+            tension between admin and control in your category setting.
+          </p>
+          <p className={styles.tutorialStepBody}>
+            There is an option to keep our GHOSTSignal network defaults,
+            where we comb through the pending brands on our end at a network
+            level. The challenge with this, although we are happy to do it,
+            is that we are answering with diverse creators in mind, and
+            although we have a sense of &lsquo;net positive&rsquo; and
+            &lsquo;net negative&rsquo; (according to our &lsquo;world
+            making&rsquo; view of ad partnerships), there are ways your show
+            is uniquely known and intuited by you, and may not suit our
+            broader answers. For example, at a network level we said no to
+            anything political, gambling, alcohol / smoking, credit-loan-esque,
+            and yes to Apple, M&amp;Ms (yes this was approved, who could say
+            no to that!?), manual labour workwear, fitness tracking
+            bracelets, and Arizona State University. We think they are all
+            fine things, but are they all fine for you? Hard to say.
+          </p>
+          <p className={styles.tutorialStepBody}>
+            In summary, the options are:
+          </p>
+          <ul className={styles.tutorialOptions}>
+            <li>&lsquo;No&rsquo; to programmatic ads.</li>
+            <li>&lsquo;Yes&rsquo; and I&rsquo;ll manage my brands.</li>
+            <li>&lsquo;Yes&rsquo; and GHOSTSignal manages my brands.</li>
+          </ul>
+        </div>
       </section>
     </div>
   );

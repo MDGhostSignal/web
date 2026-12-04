@@ -20,27 +20,29 @@ const FRAG = /* glsl */ `
   uniform float uTime;
   uniform vec2 uRes;
 
-  float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+  vec2 hash2(vec2 p) {
+    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+    return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
   }
 
   float noise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
-    float a = hash(i);
-    float b = hash(i + vec2(1.0, 0.0));
-    float c = hash(i + vec2(0.0, 1.0));
-    float d = hash(i + vec2(1.0, 1.0));
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+    vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    return mix(
+      mix(dot(hash2(i), f), dot(hash2(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0)), u.x),
+      mix(dot(hash2(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0)), dot(hash2(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0)), u.x),
+      u.y
+    ) * 0.5 + 0.5;
   }
 
   float fbm(vec2 p) {
     float v = 0.0;
     float a = 0.5;
+    mat2 rot = mat2(0.82, -0.57, 0.57, 0.82);
     for (int i = 0; i < 6; i++) {
       v += a * noise(p);
-      p = p * 2.03 + vec2(1.7, 9.2);
+      p = rot * p * 2.02 + vec2(1.7, 9.2);
       a *= 0.5;
     }
     return v;
@@ -62,7 +64,7 @@ const FRAG = /* glsl */ `
     spun += tangent * pull * (uPointer.y - 0.5) * 0.55;
     spun += from * pull * 0.12;
 
-    vec2 drift = spun * 2.4 + vec2(uTime * 0.015, uTime * 0.008);
+    vec2 drift = mat2(0.9, -0.44, 0.44, 0.9) * spun * 2.4 + vec2(uTime * 0.015, uTime * 0.008);
     float n = fbm(drift);
     float n2 = fbm(drift * 1.8 + vec2(4.2, 1.3));
     float bank = smoothstep(0.15, 0.95, uv.y * 0.35 + uv.x * 0.85);
