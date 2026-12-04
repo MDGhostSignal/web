@@ -7,12 +7,13 @@
 - The Brands sidebar shot stays at 150px so it is not scaled up.
 - Files: `MigrationGuide.tsx`, `migration.module.css`. Signed-in page was not opened from here.
 
-## Invitation XQ tile
+## Invitation XQ tile and Snowdrift
 
-- Shared shell for `/invitation` and `/invitation/creators`.
-- Removed the XQ map and the XQ wordmark. Headline and lede are left-aligned. The preview architect voxel sits on the right of the tile.
+- Shared shell for `/invitation` and `/invitation/creators`. No separate creators markup.
+- XQ map and wordmark removed. Architect voxel sits in front of a 1024px outline, the same width as the Snowdrift card. The outline hugs the copy: top near the raised elbow, bottom one pad under the button.
+- Headline is theme 4xl bold. Body copy is founder-bio size and wraps to the headline width. Button reads "Learn about the XQ".
+- Snowdrift card: "Check out Snowdrift", the world-makers line, "Join us and be part of a bright future.", button "I'm in."
 - Files: `InvitationShell.tsx`, `invitation/page.module.css`.
-- Local screenshot confirmed the figure, left headline, and no map.
 
 ## Studio ART19 tutorial — programmatic ad pool (Jack)
 

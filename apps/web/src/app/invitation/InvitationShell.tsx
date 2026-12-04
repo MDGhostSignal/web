@@ -231,18 +231,20 @@ export function InvitationShell({ features, quote, founders, backdrop, headline 
         <Container className={styles.cta}>
           <ScrollFadeUp index={0} duration={1.7} className={styles.tileReveal}>
             {/* Same glassy tile as the XQ column on /xqrq. */}
-            <div className={styles.xqTile}>
-              <div className={styles.xqCopy}>
-                <h2 className={styles.ctaTitle}>Discover your character</h2>
-                <p className={styles.ctaLede}>
-                  The XQ &mdash; our Conviction Quotient &mdash; helps you
-                  discover and codify your values across eight archetypes, so
-                  you know the character behind your work. Free to explore.
-                </p>
-                <div className={styles.ctaActions}>
-                  <Link href="/xq-preview" className={styles.ctaYellow}>
-                    Take the XQ &mdash; it&rsquo;s free
-                  </Link>
+            <div className={styles.xqStage}>
+              <div className={styles.xqTile}>
+                <div className={styles.xqCopy}>
+                  <h2 className={styles.ctaTitle}>Discover your character</h2>
+                  <p className={styles.ctaLede}>
+                    The XQ &mdash; our Conviction Quotient &mdash; helps you
+                    discover and codify your values across eight archetypes, so
+                    you know the character behind your work. Free to explore.
+                  </p>
+                  <div className={styles.ctaActions}>
+                    <Link href="/xq-preview" className={styles.ctaYellow}>
+                      Learn about the XQ
+                    </Link>
+                  </div>
                 </div>
               </div>
               <HeroFigureProvider>
@@ -268,20 +270,27 @@ export function InvitationShell({ features, quote, founders, backdrop, headline 
               />
             </ScrollFadeUp>
             <ScrollFadeUp index={2} duration={1.6}>
-              <p className={styles.snowdriftBody}>
-                While you are here, check out Snowdrift, where we gather thoughts
-                and insights for a community of worldmakers. Join us and be part
-                of a bright future.
-              </p>
+              <h1 className={styles.snowdriftTitle}>Check out Snowdrift</h1>
             </ScrollFadeUp>
             <ScrollFadeUp index={3} duration={1.6}>
+              <p className={styles.snowdriftLede}>
+                Snowdrift is where we gather thoughts and insights for a
+                community of world makers.
+              </p>
+            </ScrollFadeUp>
+            <ScrollFadeUp index={4} duration={1.6}>
+              <p className={styles.snowdriftJoin}>
+                Join us and be part of a bright future.
+              </p>
+            </ScrollFadeUp>
+            <ScrollFadeUp index={5} duration={1.6}>
               <div className={styles.ctaActions}>
                 <Button
                   href="https://snowdriftghostsignal.substack.com/"
                   external
                   variant="secondary"
                 >
-                  Subscribe to the Snowdrift Newsletter
+                  I&rsquo;m in.
                 </Button>
               </div>
             </ScrollFadeUp>
