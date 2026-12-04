@@ -1,5 +1,6 @@
 import { SplitLinesReveal } from "@/motion/SplitLinesReveal";
 
+import { HeroBackgroundVideo } from "./HeroBackgroundVideo";
 import { InvitationShell } from "./InvitationShell";
 import { INVITATION_FOUNDERS } from "./invitationShared";
 
@@ -40,6 +41,8 @@ export default function InvitationPage() {
       features={FEATURES}
       quote="We help brands zoom in on the right people."
       founders={INVITATION_FOUNDERS}
+      backdrop={<HeroBackgroundVideo />}
+      heroPlate
       headline={
         <>
           <SplitLinesReveal duration={2}>For Brands</SplitLinesReveal>

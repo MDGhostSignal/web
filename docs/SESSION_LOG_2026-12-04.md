@@ -37,3 +37,11 @@
 - Sunshine In My Nest × Tektones result is the bold black line "Repeat Buys". The violet subtitle is gone on that pair. The other two pairs are unchanged.
 - Files: `apps/web/src/app/invitation/page.tsx`, `InvitationShell.tsx`, `ProofPairs.tsx`.
 - The three WhatsApp photos in Downloads (climbing wall, café window, group on the rocks) were not used. They are personal snapshots, not show or brand art.
+
+## Invitation diner hero
+
+- `/invitation` hero is a silent 1920×1080 loop of the night diner (Urvish Oza still). No controls. Creators stays on the cloud field.
+- The frame is the original picture cropped to 16:9 from the top, so the clip sits flush in the hero. No added sky band and no cream scrim.
+- Headline, body, and the signal line are white and left-aligned, sitting in the dark sky. The spinning mark is the white version at half size (56px).
+- On both invitation pages the bottom nav is off-screen on load and only returns on scroll up.
+- Files: `HeroBackgroundVideo.tsx`, `InvitationShell.tsx`, `invitation/page.tsx`, `invitation/page.module.css`, `SiteHeader.tsx`, `public/videos/invitation-diner-hero.mp4`, `.webm`, and the poster.

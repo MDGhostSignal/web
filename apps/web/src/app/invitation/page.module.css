@@ -69,6 +69,28 @@
   filter: brightness(1.04) saturate(1.08) contrast(1.02);
 }
 
+/* Brand diner plate. At a 1920px-wide viewport the band is exactly
+ * 1080px tall, so the video is not scaled or cropped. Flush to the
+ * top of the page — no band above the frame. */
+.heroPlate {
+  align-items: flex-start;
+  width: 100%;
+  aspect-ratio: 1920 / 1080;
+  min-height: 0;
+  height: auto;
+  margin-top: 0;
+  padding-top: calc(var(--gs-n-48) * var(--gs-px));
+}
+
+.heroPlate .heroDiner {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  object-position: center top;
+}
+
 /* Soft warm glow behind the centred text so the dark headline stays
  * crisp over the bright clouds, fading out so the cloud edges stay
  * vivid. Slight cream tint keeps the field sunny rather than chalky. */
@@ -125,6 +147,31 @@
   line-height: 1.65;
   font-weight: var(--gs-font-weight-medium, 500);
   color: var(--gs-foreground);
+}
+
+/* Diner plate: no cream scrim. White type, left, against the night. */
+.heroOnPlate {
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.heroOnPlate .heroHeadline,
+.heroOnPlate .heroLede,
+.heroOnPlate .morse {
+  color: #fff;
+}
+
+.heroOnPlate .morse {
+  margin-inline: 0;
+}
+
+.heroGlyphLight {
+  filter: brightness(0) invert(1);
+  width: calc(var(--gs-n-56) * var(--gs-px));
+  height: calc(var(--gs-n-56) * var(--gs-px));
 }
 
 /* --- What this is ------------------------------------------------- */
@@ -1375,6 +1422,13 @@
       calc(var(--gs-n-56) * var(--gs-px));
   }
 
+  .heroPlate {
+    align-items: flex-start;
+    min-height: 0;
+    padding-top: calc(var(--gs-n-32) * var(--gs-px));
+    padding-bottom: 0;
+  }
+
   .hero {
     gap: calc(var(--gs-n-12) * var(--gs-px));
   }
@@ -1382,6 +1436,11 @@
   .heroGlyph {
     width: calc(var(--gs-n-88) * var(--gs-px));
     height: calc(var(--gs-n-88) * var(--gs-px));
+  }
+
+  .heroGlyphLight {
+    width: calc(var(--gs-n-44) * var(--gs-px));
+    height: calc(var(--gs-n-44) * var(--gs-px));
   }
 
   .heroHeadline {

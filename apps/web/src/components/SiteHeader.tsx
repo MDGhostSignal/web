@@ -26,6 +26,7 @@ export function SiteHeader({
   cta,
   animateIn = false,
   animateInDelay = 0,
+  startHidden = false,
 }: {
   links: readonly NavLink[];
   cta?: { href: string; label: string };
@@ -33,6 +34,12 @@ export function SiteHeader({
   animateIn?: boolean;
   /** Delay in seconds before the animate-in starts */
   animateInDelay?: number;
+  /**
+   * Boot with the bar off-screen. It stays gone through the first
+   * downward scroll and only comes back on a scroll up. Used by the
+   * invitation pages so the hero is clear on load.
+   */
+  startHidden?: boolean;
 }) {
   const { rootRef, contextRef } = useGsapContext<HTMLDivElement>();
 
@@ -112,7 +119,7 @@ export function SiteHeader({
         defaults: { duration: 0.75, ease: "snappy" },
       });
 
-      // Initial state: header visible
+      // Initial state: header visible, unless this page parks it off-screen.
       const el = rootRef.current;
       if (el) gsap.set(el, { yPercent: 0 });
       if (ctaEl) gsap.set(ctaEl, { xPercent: 0 });
@@ -121,6 +128,8 @@ export function SiteHeader({
       gsap.set(logoEl, { yPercent: -100, alpha: 0 });
       gsap.set(linkEls, { yPercent: -100, alpha: 0 });
       if (hideLinkEls.length) gsap.set(hideLinkEls, { display: "inline-flex" });
+
+      if (startHidden) return;
 
       // Animate logo in first, then links with stagger
       gsap.to(logoEl, {
@@ -169,14 +178,27 @@ export function SiteHeader({
     // noise and trackpad micro-jitter so the bar doesn't flicker.
     const DIR_THRESHOLD = 10;
     let lastY = window.scrollY || 0;
+    // Invitation pages park the bar until the first upward scroll.
+    // Near the top of the page would otherwise force it visible.
+    let parked = startHidden;
+
+    const parkBar = () => {
+      const el = rootRef.current;
+      if (el) gsap.set(el, { yPercent: mq.matches ? -100 : 100 });
+      activeRef.current = true;
+      document.body.classList.add("is-head-active");
+    };
+
+    if (startHidden) parkBar();
 
     const onScroll = () => {
-      if (mq.matches) return;
+      if (mq.matches && !startHidden) return;
       const y = window.scrollY || 0;
       const delta = y - lastY;
       lastY = y;
 
       if (y <= THRESHOLD_Y) {
+        if (parked) return;
         if (activeRef.current) {
           activeRef.current = false;
           runIn();
@@ -190,6 +212,9 @@ export function SiteHeader({
         activeRef.current = true;
         runOut();
       } else if (delta < 0 && activeRef.current) {
+        parked = false;
+        const el = rootRef.current;
+        if (el) gsap.set(el, { yPercent: 0 });
         activeRef.current = false;
         runIn();
       }
@@ -198,6 +223,10 @@ export function SiteHeader({
     const syncForViewport = () => {
       // When switching to mobile, reset the "active" body class.
       if (mq.matches) {
+        if (parked) {
+          parkBar();
+          return;
+        }
         document.body.classList.remove("is-head-active");
         activeRef.current = false;
         tlRef.current?.pause(0);
@@ -246,7 +275,7 @@ export function SiteHeader({
       // new page. Clear it here so every page boots with a clean slate.
       document.body.classList.remove("is-head-active");
     };
-  }, [THRESHOLD_Y, animateIn, animateInDelay, contextRef, rootRef]);
+  }, [THRESHOLD_Y, animateIn, animateInDelay, startHidden, contextRef, rootRef]);
 
   return (
     <>

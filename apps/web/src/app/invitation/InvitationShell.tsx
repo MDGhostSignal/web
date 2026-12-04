@@ -46,6 +46,11 @@ type Props = {
   founders: readonly InvitationFounder[];
   /** Hero plate behind the invitation. Defaults to the pointer-reactive clouds. */
   backdrop?: ReactNode;
+  /**
+   * Brand diner plate. The hero becomes a 1920×1080 frame (16:9 of the
+   * viewport width) so the video maps 1:1 and sits flush with the top.
+   */
+  heroPlate?: boolean;
 };
 
 /**
@@ -53,23 +58,23 @@ type Props = {
  * render this with different features + quote only — markup and CSS
  * stay identical so styling cannot drift.
  */
-export function InvitationShell({ features, quote, founders, backdrop, headline }: Props) {
+export function InvitationShell({ features, quote, founders, backdrop, headline, heroPlate }: Props) {
   return (
     <main className={styles.page}>
-      <SiteHeader links={navLinks} />
+      <SiteHeader links={navLinks} startHidden />
 
       {/* Entrance — centered two-line invitation over a looping cloud video */}
-      <Section className={styles.heroSection}>
+      <Section className={heroPlate ? `${styles.heroSection} ${styles.heroPlate}` : styles.heroSection}>
         {backdrop ?? <InvitationCloudField />}
-        <div className={styles.heroScrim} aria-hidden="true" />
-        <Container className={styles.hero}>
+        {heroPlate ? null : <div className={styles.heroScrim} aria-hidden="true" />}
+        <Container className={heroPlate ? `${styles.hero} ${styles.heroOnPlate}` : styles.hero}>
           <ScrollFadeUp index={0} duration={1.4}>
             <Image
               src="/images/brand/logo-spin-transparent.png"
               alt=""
               width={120}
               height={120}
-              className={styles.heroGlyph}
+              className={heroPlate ? `${styles.heroGlyph} ${styles.heroGlyphLight}` : styles.heroGlyph}
               unoptimized
               priority
             />
