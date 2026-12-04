@@ -1,5 +1,19 @@
 # Session log 2026-12-04
 
+## Studio migration nav
+
+- `/studio/migration` chapter links are a sticky left rail. The current section fills in as the page scrolls. Narrow screens keep a sticky row instead.
+- The three programmatic steps sit in one row. The network-default note sits in a highlighted panel to their right, with a red cross, a green check, and a double green check on the three choices.
+- The Brands sidebar shot stays at 150px so it is not scaled up.
+- Files: `MigrationGuide.tsx`, `migration.module.css`. Signed-in page was not opened from here.
+
+## Invitation XQ tile
+
+- Shared shell for `/invitation` and `/invitation/creators`.
+- Removed the XQ map and the XQ wordmark. Headline and lede are left-aligned. The preview architect voxel sits on the right of the tile.
+- Files: `InvitationShell.tsx`, `invitation/page.module.css`.
+- Local screenshot confirmed the figure, left headline, and no map.
+
 ## Studio ART19 tutorial — programmatic ad pool (Jack)
 
 - New third chapter on `/studio/migration`, under the ad-marker steps: Programmatic Ad Pool.

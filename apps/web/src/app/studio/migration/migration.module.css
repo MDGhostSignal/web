@@ -21,47 +21,83 @@
 }
 
 .guide {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+
+.guideBody {
   display: flex;
   flex-direction: column;
   gap: 36px;
+  min-width: 0;
 }
 
 .move,
 .tutorial {
-  scroll-margin-top: 84px;
+  scroll-margin-top: 24px;
 }
 
-/* --- Chapter rail ------------------------------------------------- */
+/* --- Chapter rail: sticky left nav -------------------------------- */
 
 .chapters {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
   position: sticky;
-  top: 0;
+  top: 20px;
   z-index: 4;
-  padding: 10px 0 12px;
-  background: var(--studio-bg);
-  border-bottom: 1px solid var(--studio-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--studio-border);
+  border-radius: 16px;
+  background: var(--studio-surface-1);
+  box-shadow: var(--studio-shadow-soft);
+}
+
+.chaptersLabel {
+  margin: 2px 6px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--studio-accent);
 }
 
 .chapter {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
   min-width: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--studio-border);
+  padding: 14px 14px;
+  border: 1px solid transparent;
   border-radius: 12px;
-  background: var(--studio-surface-1);
+  background: transparent;
   color: inherit;
   text-decoration: none;
-  transition: border-color 160ms ease, background 160ms ease;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
 }
 
 .chapter:hover {
   border-color: var(--studio-accent);
   background: var(--studio-surface-hover);
+}
+
+.chapterActive {
+  background: var(--studio-accent);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.chapterActive:hover {
+  background: var(--studio-accent);
+  border-color: transparent;
+}
+
+.chapterActive .chapterLabel,
+.chapterActive .chapterName,
+.chapterActive .chapterNameShort {
+  color: #ffffff;
 }
 
 .chapterNum {
@@ -604,6 +640,49 @@
   gap: 36px;
 }
 
+/* Programmatic chapter: three steps on the left, the note on the right. */
+.programmaticLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.75fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.programmaticSteps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.programmaticNote {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--studio-accent) 35%, var(--studio-border));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--studio-accent) 10%, var(--studio-surface-1));
+  box-shadow: var(--studio-shadow-soft);
+}
+
+.programmaticNoteLead {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--studio-text-primary);
+}
+
+.programmaticSteps .tutorialShotFit,
+.programmaticSteps .tutorialShotWide {
+  max-width: none;
+}
+
+.programmaticSteps .tutorialDefs,
+.programmaticSteps .tutorialStepText {
+  max-width: none;
+}
+
 .tutorialStep {
   display: flex;
   flex-direction: column;
@@ -705,6 +784,19 @@
   max-width: 280px;
 }
 
+/* screen001 is 171px wide. Show it just under that so the column
+   never scales the pixels up. */
+.tutorialShotNative {
+  width: 150px;
+  max-width: 100%;
+}
+
+.tutorialShotNative .tutorialShotImg {
+  width: 150px;
+  max-width: 100%;
+  height: auto;
+}
+
 .tutorialShotWide {
   max-width: 720px;
 }
@@ -743,14 +835,46 @@
 
 .tutorialOptions {
   margin: 0;
-  padding-left: 18px;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   font-size: 13px;
   font-weight: 700;
   color: var(--studio-text-primary);
-  line-height: 1.5;
+  line-height: 1.4;
+}
+
+.tutorialOptions li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.optionIconNo,
+.optionIconYes {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.optionIconNo {
+  background: #fde8e8;
+  color: #c23030;
+}
+
+.optionIconYes {
+  background: #e5f6ea;
+  color: #1c8a3e;
 }
 
 .tutorialShotCaption {
@@ -781,20 +905,22 @@
   }
 
   .guide {
-    gap: 28px;
-  }
-
-  .move,
-  .tutorial {
-    scroll-margin-top: 64px;
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 
   .chapters {
-    gap: 6px;
-    padding: 8px 0 10px;
+    top: 8px;
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .chaptersLabel {
+    display: none;
   }
 
   .chapter {
+    flex: 1;
     flex-direction: column;
     justify-content: center;
     gap: 5px;
@@ -802,16 +928,18 @@
     text-align: center;
   }
 
-  .chapterLabel {
-    display: none;
-  }
-
+  .chapterLabel,
   .chapterName {
     display: none;
   }
 
   .chapterNameShort {
     display: block;
+  }
+
+  .programmaticLayout,
+  .programmaticSteps {
+    grid-template-columns: 1fr;
   }
 
   .chapterNum {
@@ -877,6 +1005,13 @@
   .tutorialShotWide .tutorialShotImg {
     min-width: 0;
     width: 100%;
+    max-width: 100%;
+  }
+
+  .tutorialShotNative,
+  .tutorialShotNative .tutorialShotImg {
+    width: 150px;
+    min-width: 0;
     max-width: 100%;
   }
 }

@@ -2,9 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { XQ3DWordmark } from "@/app/xq-quiz/Wordmarks3D";
+import { ArchitectVoxels } from "@/app/xq-preview/ArchitectVoxels";
+import { HeroFigureProvider } from "@/app/xq-preview/HeroFigure";
 import { BrandedGhostSignal } from "@/components/BrandedGhostSignal";
-import { XQMapCard } from "@/app/xqrq/XQMapCard";
 import SnowParticles from "@/app/snowdrift/SnowParticles";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -232,24 +232,24 @@ export function InvitationShell({ features, quote, founders, backdrop, headline 
           <ScrollFadeUp index={0} duration={1.7} className={styles.tileReveal}>
             {/* Same glassy tile as the XQ column on /xqrq. */}
             <div className={styles.xqTile}>
-              <div className={styles.xqTileLogo}>
-                <XQ3DWordmark />
+              <div className={styles.xqCopy}>
+                <h2 className={styles.ctaTitle}>Discover your character</h2>
+                <p className={styles.ctaLede}>
+                  The XQ &mdash; our Conviction Quotient &mdash; helps you
+                  discover and codify your values across eight archetypes, so
+                  you know the character behind your work. Free to explore.
+                </p>
+                <div className={styles.ctaActions}>
+                  <Link href="/xq-preview" className={styles.ctaYellow}>
+                    Take the XQ &mdash; it&rsquo;s free
+                  </Link>
+                </div>
               </div>
-              <h2 className={styles.ctaTitle}>Discover your character</h2>
-              <p className={styles.ctaLede}>
-                The XQ &mdash; our Conviction Quotient &mdash; helps you
-                discover and codify your values across eight archetypes, so
-                you know the character behind your work. Free to explore;
-                hover the map to meet each one.
-              </p>
-              <div className={styles.xqMapWrap}>
-                <XQMapCard />
-              </div>
-              <div className={styles.ctaActions}>
-                <Link href="/xq-preview" className={styles.ctaYellow}>
-                  Take the XQ &mdash; it&rsquo;s free
-                </Link>
-              </div>
+              <HeroFigureProvider>
+                <div className={styles.xqFigure} aria-hidden="true">
+                  <ArchitectVoxels />
+                </div>
+              </HeroFigureProvider>
             </div>
           </ScrollFadeUp>
 

@@ -4,19 +4,22 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   useCallback,
+  useEffect,
   useMemo,
+  useState,
   useSyncExternalStore,
 } from "react";
 
 import styles from "./migration.module.css";
 
 /**
- * Two chapters, in this order:
+ * Three chapters, in this order:
  *
  * 1. The two-step move checklist (Pre-Move Cataloging, then Making
  *    the Switch). Checkmarks persist in localStorage.
  * 2. Inserting ad markers on ART19 — select the episode, then place
  *    two 120s mid-rolls.
+ * 3. Programmatic ad pool — three steps across one row.
  */
 
 type StepItem = {
@@ -335,11 +338,32 @@ export function MigrationGuide({
   );
 
   const doneCount = ALL_ITEM_IDS.filter((id) => checked.has(id)).length;
+  const [active, setActive] = useState("move");
+
+  useEffect(() => {
+    const ids = ["move", "markers", "programmatic"];
+    const onScroll = () => {
+      const mark = 120;
+      let current = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= mark) current = id;
+      }
+      setActive(current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const chapterClass = (id: string) =>
+    active === id ? `${styles.chapter} ${styles.chapterActive}` : styles.chapter;
 
   return (
     <div className={styles.guide}>
       <nav className={styles.chapters} aria-label="On this page">
-        <a className={styles.chapter} href="#move">
+        <p className={styles.chaptersLabel}>Steps</p>
+        <a className={chapterClass("move")} href="#move" aria-current={active === "move" ? "true" : undefined}>
           <span className={styles.chapterNum}>1</span>
           <span className={styles.chapterText}>
             <span className={styles.chapterLabel}>Move</span>
@@ -347,7 +371,7 @@ export function MigrationGuide({
             <span className={styles.chapterNameShort}>Checklist</span>
           </span>
         </a>
-        <a className={styles.chapter} href="#markers">
+        <a className={chapterClass("markers")} href="#markers" aria-current={active === "markers" ? "true" : undefined}>
           <span className={styles.chapterNum}>2</span>
           <span className={styles.chapterText}>
             <span className={styles.chapterLabel}>Then</span>
@@ -355,7 +379,7 @@ export function MigrationGuide({
             <span className={styles.chapterNameShort}>Markers</span>
           </span>
         </a>
-        <a className={styles.chapter} href="#programmatic">
+        <a className={chapterClass("programmatic")} href="#programmatic" aria-current={active === "programmatic" ? "true" : undefined}>
           <span className={styles.chapterNum}>3</span>
           <span className={styles.chapterText}>
             <span className={styles.chapterLabel}>Also</span>
@@ -365,6 +389,7 @@ export function MigrationGuide({
         </a>
       </nav>
 
+      <div className={styles.guideBody}>
       <section
         id="move"
         className={styles.move}
@@ -596,7 +621,8 @@ export function MigrationGuide({
           </h2>
         </header>
 
-        <ol className={styles.tutorialSteps}>
+        <div className={styles.programmaticLayout}>
+        <ol className={`${styles.tutorialSteps} ${styles.programmaticSteps}`}>
           <li className={styles.tutorialStep}>
             <div className={styles.tutorialStepText}>
               <span className={styles.tutorialStepNumber} aria-hidden="true">
@@ -618,7 +644,7 @@ export function MigrationGuide({
                 If so, this opens up the brands section on the left column.
               </p>
             </div>
-            <figure className={`${styles.tutorialShot} ${styles.tutorialShotFit}`}>
+            <figure className={`${styles.tutorialShot} ${styles.tutorialShotNative}`}>
               <Image
                 src="/images/studio/art19-tutorial/programmatic-brands-nav.png"
                 alt="ART19 left column with Brands open: Pending Brands, Managed Brands, and Categories."
@@ -675,7 +701,7 @@ export function MigrationGuide({
           </li>
         </ol>
 
-        <div className={styles.tutorialProse}>
+        <aside className={styles.programmaticNote}>
           <p className={styles.tutorialStepBody}>
             The current network default categories are a lot of
             &lsquo;review&rsquo;, some &lsquo;blocked&rsquo;, and none
@@ -703,16 +729,31 @@ export function MigrationGuide({
             bracelets, and Arizona State University. We think they are all
             fine things, but are they all fine for you? Hard to say.
           </p>
-          <p className={styles.tutorialStepBody}>
-            In summary, the options are:
-          </p>
+          <p className={styles.programmaticNoteLead}>In summary, the options are:</p>
           <ul className={styles.tutorialOptions}>
-            <li>&lsquo;No&rsquo; to programmatic ads.</li>
-            <li>&lsquo;Yes&rsquo; and I&rsquo;ll manage my brands.</li>
-            <li>&lsquo;Yes&rsquo; and GHOSTSignal manages my brands.</li>
+            <li>
+              <span className={styles.optionIconNo} aria-hidden="true">
+                ✕
+              </span>
+              &lsquo;No&rsquo; to programmatic ads.
+            </li>
+            <li>
+              <span className={styles.optionIconYes} aria-hidden="true">
+                ✓
+              </span>
+              &lsquo;Yes&rsquo; and I&rsquo;ll manage my brands.
+            </li>
+            <li>
+              <span className={styles.optionIconYes} aria-hidden="true">
+                ✓✓
+              </span>
+              &lsquo;Yes&rsquo; and GHOSTSignal manages my brands.
+            </li>
           </ul>
+        </aside>
         </div>
       </section>
+      </div>
     </div>
   );
 }
