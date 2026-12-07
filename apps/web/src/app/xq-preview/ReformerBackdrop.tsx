@@ -9,7 +9,7 @@ export function ReformerBackdrop() {
     <div className={styles.reformerField} aria-hidden="true">
       <div className={styles.reformerFigure}>
         <div className={styles.reformerIdle}>
-          <ArchitectVoxels />
+          <ArchitectVoxels signal />
         </div>
       </div>
     </div>

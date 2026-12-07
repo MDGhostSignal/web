@@ -1,5 +1,6 @@
 .pageGround {
   background: #dceaea;
+  overflow-x: clip;
 }
 
 .reformerPage {
@@ -242,7 +243,7 @@
   padding: calc(var(--gs-n-12, 12) * var(--gs-px));
   border: 1px solid rgba(109, 43, 98, 0.28);
   border-radius: calc(var(--gs-n-16, 16) * var(--gs-px));
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.75);
   color: #6d2b62;
 }
 
@@ -262,9 +263,21 @@
 
 .mapLabel {
   font-family: var(--font-body);
+  font-size: clamp(0.7rem, 1.5vw, 0.95rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   fill: currentColor;
+}
+
+.mapDock {
+  display: none;
+}
+
+.mapDockPrompt {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: calc(var(--gs-font-size-sm, 14) * var(--gs-px));
+  line-height: 1.45;
 }
 
 .mapFigure {
@@ -392,60 +405,192 @@
   pointer-events: none;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1100px) {
   .plateGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: calc(var(--gs-n-16, 16) * var(--gs-px));
   }
 
   .heroStage {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: calc(var(--gs-n-24, 24) * var(--gs-px));
+    align-items: center;
     min-height: 0;
-    padding-bottom: calc(var(--gs-n-40, 40) * var(--gs-px));
+    padding-bottom: calc(var(--gs-n-48, 48) * var(--gs-px));
   }
 
   .heroStage h1 {
-    font-size: clamp(1.85rem, 10vw, 2.4rem);
+    max-width: 100%;
+    font-size: clamp(1.85rem, 4.2vw, 3.25rem);
+  }
+
+  .heroStage h2 {
+    max-width: 100%;
   }
 
   .heroStage h2,
   .mapBand h2 {
-    font-size: clamp(1.4rem, 7.5vw, 1.85rem);
+    font-size: clamp(1.4rem, 3.2vw, 2.25rem);
   }
 
-  .heroCopy {
-    order: 1;
+  .heroStage .heroCopy,
+  .heroStage .heroPairing {
+    grid-column: 1;
+    box-sizing: border-box;
+    width: calc(50vw - var(--edge-pad));
+    max-width: calc(50vw - var(--edge-pad));
+    margin-inline: 0;
+    padding-left: calc(var(--gs-n-8, 8) * var(--gs-px));
+    padding-right: calc(var(--gs-n-20, 20) * var(--gs-px));
+    overflow-wrap: break-word;
+  }
+
+  .heroStage .phoneCopy {
+    max-width: 100%;
+  }
+
+  .heroStage .heroCopy {
+    grid-row: 1;
+  }
+
+  .heroStage .heroPairing {
+    grid-row: 2;
   }
 
   .reformerField {
-    order: 2;
+    grid-column: 2;
+    grid-row: 1 / span 2;
     position: relative;
     inset: auto;
+    align-self: center;
     height: auto;
-    margin-top: calc(var(--gs-n-12, 12) * var(--gs-px));
+    margin: 0;
   }
 
   .reformerFigure {
     position: relative;
-    top: 0;
+    top: auto;
     right: auto;
-    width: 78vw;
-    margin-left: auto;
+    width: 100%;
+    margin-inline: 0;
   }
 
   .pairingAnchor {
-    order: 3;
     max-width: none;
-    margin-top: calc(var(--gs-n-40, 40) * var(--gs-px));
+    margin-top: calc(var(--gs-n-28, 28) * var(--gs-px));
+  }
+}
+
+/* The right column is the hero figure's box, from the headline block down to the next section. */
+@media (max-width: 1100px) {
+  .heroStage {
+    align-items: stretch;
+  }
+
+  .heroStage {
+    --hero-figure-top: calc(var(--gs-n-128, 128) * var(--gs-px));
+  }
+
+  .heroStage::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 50vw);
+    width: calc(50vw + (var(--gs-n-8, 8) * var(--gs-px)));
+    background: rgba(255, 255, 255, 0.72);
+    pointer-events: none;
+  }
+
+  .heroStage .heroCopy,
+  .heroStage .heroPairing {
+    position: relative;
+    z-index: 2;
+  }
+
+  .reformerField {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    left: calc(50% - 50vw);
+    width: 100vw;
+    height: 100vh;
+    height: 100svh;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .reformerFigure,
+  .reformerIdle,
+  .reformerVoxels {
+    width: 100%;
+    height: 100%;
+    transform: none;
+  }
+
+  .reformerVoxels {
+    aspect-ratio: auto;
+  }
+}
+
+@media (max-width: 1100px) {
+  .mapWrap {
+    padding: calc(var(--gs-n-20, 20) * var(--gs-px)) calc(var(--gs-n-12, 12) * var(--gs-px))
+      calc(var(--gs-n-16, 16) * var(--gs-px));
   }
 
   .mapFigure {
-    width: 16%;
+    width: 14%;
+    min-width: calc(var(--gs-n-44, 44) * var(--gs-px));
+    min-height: calc(var(--gs-n-44, 44) * var(--gs-px));
   }
 
   .mapBand {
     padding-top: calc(var(--gs-n-16, 16) * var(--gs-px));
+  }
+
+  .notifyBlock {
+    max-width: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .mapFigure {
+    min-width: calc(var(--gs-n-44, 44) * var(--gs-px));
+    min-height: calc(var(--gs-n-44, 44) * var(--gs-px));
+  }
+}
+
+@media (max-width: 640px) {
+  .phoneCopy {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .reformerPage .heroStage {
+    padding-top: calc(var(--gs-n-96, 96) * var(--gs-px));
+    padding-bottom: calc(var(--gs-n-32, 32) * var(--gs-px));
+  }
+
+  .heroStage {
+    --hero-figure-top: calc(var(--gs-n-96, 96) * var(--gs-px));
+  }
+
+  .notifyRow {
+    flex-direction: column;
+  }
+
+  .notifyInput,
+  .notifySubmit {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: calc(var(--gs-n-48, 48) * var(--gs-px));
   }
 }
 
@@ -479,7 +624,9 @@
 }
 
 .notifyInput {
+  box-sizing: border-box;
   flex: 1 1 calc(var(--gs-n-240, 240) * var(--gs-px));
+  min-width: 0;
   min-height: calc(var(--gs-n-48, 48) * var(--gs-px));
   padding: calc(var(--gs-n-12, 12) * var(--gs-px)) calc(var(--gs-n-16, 16) * var(--gs-px));
   border: 1px solid rgba(20, 20, 20, 0.28);
@@ -521,6 +668,15 @@
   cursor: not-allowed;
 }
 
+@media (max-width: 640px) {
+  .notifyInput {
+    flex: none;
+    height: calc(var(--gs-n-48, 48) * var(--gs-px));
+    max-height: calc(var(--gs-n-48, 48) * var(--gs-px));
+    line-height: 1;
+  }
+}
+
 .notifySuccess,
 .notifyError {
   margin: 0;
@@ -536,4 +692,66 @@
 
 .notifyError {
   color: #8b1e1e;
+}
+
+/* Short windows around the 1100 breakpoint. The desktop figure overlaps the headline and crops the head. */
+@media (min-width: 700px) and (max-width: 1200px) and (max-height: 920px) {
+  .heroStage .heroCopy,
+  .heroStage .heroPairing {
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    width: calc(50vw - var(--edge-pad));
+    max-width: calc(50vw - var(--edge-pad));
+    margin-inline: 0;
+  }
+
+  .heroStage h1,
+  .heroStage h2 {
+    max-width: 100%;
+  }
+
+  .heroStage::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 50vw);
+    width: 50vw;
+    background: rgba(255, 255, 255, 0.72);
+    pointer-events: none;
+  }
+
+  .heroStage .reformerField {
+    position: fixed;
+    z-index: 0;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 50vw;
+    width: 50vw;
+    height: 100vh;
+    height: 100svh;
+    margin: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .heroStage .reformerFigure {
+    position: absolute;
+    inset: 0;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  .heroStage .reformerIdle,
+  .heroStage .reformerVoxels {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
 }

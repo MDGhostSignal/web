@@ -115,8 +115,24 @@ function place(x: number, y: number) {
   };
 }
 
+/** Tablets and touch screens open the card on tap. Hover stays on a wide mouse. */
+function tapMode() {
+  return window.matchMedia("(max-width: 1100px), (pointer: coarse)").matches;
+}
+
+export function TipBody({ code }: { code: ArchetypeCode }) {
+  const archetype = ARCHETYPES[code];
+  return (
+    <>
+      <p className={styles.mapTipName}>{archetype.name}</p>
+      <p className={styles.mapTipRole}>{archetype.tagline}</p>
+      <p className={styles.mapTipText}>{EMBODIES[code]}</p>
+      <p className={styles.mapTipText}>{SHORT[code]}</p>
+    </>
+  );
+}
+
 export function TipCard({ tip }: { tip: Tip }) {
-  const archetype = ARCHETYPES[tip.code];
   return createPortal(
     <div
       className={styles.mapTip}
@@ -127,10 +143,7 @@ export function TipCard({ tip }: { tip: Tip }) {
         transform: `translate(${tip.flipX ? "calc(-100% - 16px)" : "16px"}, ${tip.flipY ? "calc(-100% - 16px)" : "16px"})`,
       }}
     >
-      <p className={styles.mapTipName}>{archetype.name}</p>
-      <p className={styles.mapTipRole}>{archetype.tagline}</p>
-      <p className={styles.mapTipText}>{EMBODIES[tip.code]}</p>
-      <p className={styles.mapTipText}>{SHORT[tip.code]}</p>
+      <TipBody code={tip.code} />
     </div>,
     document.body,
   );
@@ -138,16 +151,47 @@ export function TipCard({ tip }: { tip: Tip }) {
 
 export function useTip() {
   const [hover, setHover] = useState<Tip | null>(null);
+  const pinned = useRef(false);
+  const armed = useRef(false);
 
   function show(code: ArchetypeCode, x: number, y: number) {
+    if (tapMode()) return;
+    pinned.current = false;
     setHover({ code, x, y, ...place(x, y) });
   }
 
   function hide(code: ArchetypeCode) {
+    if (tapMode() || pinned.current) return;
     setHover((prev) => (prev?.code === code ? null : prev));
   }
 
-  return { hover, show, hide };
+  function pin(code: ArchetypeCode, x: number, y: number) {
+    pinned.current = true;
+    setHover({ code, x, y, ...place(x, y) });
+  }
+
+  /** Record whether this press started on a figure that was already open. */
+  function arm(code: ArchetypeCode) {
+    armed.current = pinned.current && hover?.code === code;
+  }
+
+  /**
+   * A tap opens the card. A second tap on the same figure closes it.
+   * The click that follows focus must not close the figure the press just opened.
+   */
+  function choose(code: ArchetypeCode, x: number, y: number, keyboard: boolean) {
+    if (!tapMode()) return;
+    if (keyboard || !armed.current) {
+      pin(code, x, y);
+      armed.current = false;
+      return;
+    }
+    pinned.current = false;
+    armed.current = false;
+    setHover(null);
+  }
+
+  return { hover, show, hide, pin, arm, choose };
 }
 
 export function ArchetypeGallery() {
@@ -373,7 +417,7 @@ function MapVoxelLayer({ active }: { active: ArchetypeCode | null }) {
 }
 
 export function PreviewMap() {
-  const { hover, show, hide } = useTip();
+  const { hover, show, hide, pin, arm, choose } = useTip();
 
   return (
     <div className={styles.mapWrap}>
@@ -408,7 +452,7 @@ export function PreviewMap() {
           <line x1="120" y1="320" x2="880" y2="320" />
           <line x1="500" y1="90" x2="500" y2="550" />
         </g>
-        <g className={styles.mapLabel} fontSize="13">
+        <g className={styles.mapLabel}>
           <text x="28" y="316">
             Continuity
           </text>
@@ -438,11 +482,21 @@ export function PreviewMap() {
               top: `${(anchor.y / VIEW_H) * 100}%`,
             }}
             aria-label={`${archetype.name}. ${archetype.tagline} ${EMBODIES[code]}`}
+            aria-pressed={active}
             onPointerEnter={(event) => show(code, event.clientX, event.clientY)}
             onPointerMove={(event) => show(code, event.clientX, event.clientY)}
             onPointerLeave={() => hide(code)}
+            onPointerDown={() => arm(code)}
+            onClick={(event) => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              choose(code, rect.left + rect.width / 2, rect.top, event.detail === 0);
+            }}
             onFocus={(event) => {
               const rect = event.currentTarget.getBoundingClientRect();
+              if (tapMode()) {
+                pin(code, rect.left + rect.width / 2, rect.top);
+                return;
+              }
               show(code, rect.right, rect.top);
             }}
             onBlur={() => hide(code)}

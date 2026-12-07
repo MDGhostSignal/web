@@ -1,6 +1,6 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 
@@ -346,7 +346,103 @@ export function LockedHeroStatue({
   );
 }
 
-export function ArchitectVoxels() {
+/**
+ * Preview-hero light only. A warm key walks across the dust so each cube
+ * shows a face, a cool rim lifts the back of the cloud off the page, and a
+ * small ember breathes at the torso.
+ */
+function HeroSignal() {
+  const rake = useRef<THREE.DirectionalLight>(null);
+  const rim = useRef<THREE.DirectionalLight>(null);
+  const ember = useRef<THREE.PointLight>(null);
+  const reduced = useRef(false);
+
+  useIsomorphicLayoutEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => {
+      reduced.current = media.matches;
+    };
+    apply();
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, []);
+
+  useFrame(({ clock }) => {
+    const t = reduced.current ? 0.8 : clock.getElapsedTime();
+    const sweep = Math.sin(t * 0.38);
+    const lift = Math.cos(t * 0.31);
+    if (rake.current) rake.current.position.set(34 * sweep, 48 + lift * 18, 70);
+    if (rim.current) rim.current.position.set(-46, 12 + lift * 16, -28 + sweep * 10);
+    if (ember.current) {
+      ember.current.intensity = reduced.current ? 70 : 55 + Math.sin(t * 1.4) * 35;
+      ember.current.position.set(2, 6 + Math.sin(t * 0.55) * 3, 24);
+    }
+  });
+
+  return (
+    <>
+      <hemisphereLight args={["#eef4f2", "#1a2428", 0.55]} />
+      <ambientLight intensity={0.12} />
+      <directionalLight ref={rake} color="#ffc48a" intensity={2.4} position={[18, 48, 70]} />
+      <directionalLight ref={rim} color="#7ed0d4" intensity={1.25} position={[-46, 12, -28]} />
+      <directionalLight color="#f7f1e6" intensity={0.35} position={[0, -30, 40]} />
+      <pointLight ref={ember} color="#ff7a3c" intensity={70} distance={55} decay={2} position={[2, 6, 24]} />
+    </>
+  );
+}
+
+/** Frames the real voxel bounds inside the canvas. The chest is not the middle of the figure. */
+function FitHeroFrame({ cloud }: { cloud: Cloud }) {
+  const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
+  const size = useThree((state) => state.size);
+
+  useFrame(() => {
+    const narrow = window.matchMedia("(max-width: 1100px)").matches;
+    const shortWide = window.matchMedia("(min-width: 700px) and (max-width: 1200px) and (max-height: 920px)").matches;
+    if ((!narrow && !shortWide) || size.height < 1) {
+      if (camera.fov !== 32 || camera.position.z !== 118) {
+        camera.fov = 32;
+        camera.position.set(0, 0, 118);
+        camera.lookAt(0, 0, 0);
+        camera.updateProjectionMatrix();
+      }
+      return;
+    }
+    const fit = HERO_HEIGHT / (cloud.reachY * 2);
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (let i = 0; i < cloud.count; i++) {
+      const x = cloud.positions[i * 3];
+      const y = cloud.positions[i * 3 + 1];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    const cx = ((minX + maxX) / 2) * fit;
+    const cy = ((minY + maxY) / 2) * fit;
+    const halfW = ((maxX - minX) / 2) * fit;
+    const halfH = ((maxY - minY) / 2) * fit;
+    const aspect = size.width / Math.max(size.height, 1);
+    const pad = 1;
+    // Short wide screens fill the right-hand half by width, so the figure stands taller. Phones fill the first screen.
+    const half = (shortWide ? halfW / aspect : halfH) * pad;
+    const fov = (2 * Math.atan(half / 118) * 180) / Math.PI;
+    // On short wide screens the star side starts at the halfway line, and the head sits at the top of the screen.
+    const lookX = shortWide ? cx - halfW + half * aspect : cx;
+    const lookY = shortWide ? cy + halfH - half * 0.92 : cy;
+    camera.fov = fov;
+    camera.position.set(lookX, lookY, 118);
+    camera.lookAt(lookX, lookY, 0);
+    camera.updateProjectionMatrix();
+  });
+
+  return null;
+}
+
+export function ArchitectVoxels({ signal = false }: { signal?: boolean }) {
   const { code } = useHeroFigure();
   const [cloud, setCloud] = useState<Cloud | null>(null);
   const cache = useRef(new Map<string, Cloud>());
@@ -399,9 +495,18 @@ export function ArchitectVoxels() {
           camera={{ position: [0, 0, 118], fov: 32 }}
           style={{ width: "100%", height: "100%" }}
         >
-          <ambientLight intensity={0.85} />
-          <directionalLight position={[40, 60, 80]} intensity={1.6} />
-          <directionalLight position={[-50, 10, -30]} intensity={0.45} />
+          {signal ? (
+            <>
+              <HeroSignal />
+              <FitHeroFrame cloud={cloud} />
+            </>
+          ) : (
+            <>
+              <ambientLight intensity={0.85} />
+              <directionalLight position={[40, 60, 80]} intensity={1.6} />
+              <directionalLight position={[-50, 10, -30]} intensity={0.45} />
+            </>
+          )}
           <LockedHeroStatue cloud={cloud} spinStar={code === "X-S-L"} shape={VOXEL_SCALE.hero} push={push} />
         </Canvas>
       ) : null}

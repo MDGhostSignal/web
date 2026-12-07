@@ -21,16 +21,16 @@ export default function XqPreviewPage() {
           <p className={xq.kicker}>GHOSTSignal · XQ</p>
           <h1 className={xq.h1}>{XQ_LANDING.headline}</h1>
           <p className={styles.teaserMark}>Coming soon</p>
-          <p className={xq.lede}>
+          <p className={`${xq.lede} ${styles.phoneCopy}`}>
             One analysis, in two parts. Part One names the values your company already
             holds. Part Two shows the kind of partner you are.
           </p>
-          <p className={xq.body}>
+          <p className={`${xq.body} ${styles.phoneCopy}`}>
             The consolidated XQ is almost ready. Explore the eight characters below, then
             leave your email to hear when it opens.
           </p>
         </Container>
-        <Container>
+        <Container className={styles.heroPairing}>
           <div className={`${xq.bandCopy} ${styles.pairingAnchor}`}>
             <p className={xq.kicker}>Creators and brands</p>
             <h2 className={xq.h2}>
@@ -38,10 +38,10 @@ export default function XqPreviewPage() {
               <br />
               in the pairing
             </h2>
-            <p className={xq.body}>
+            <p className={`${xq.body} ${styles.phoneCopy}`}>
               A brand and a creator can share an audience and still miss each other entirely.
             </p>
-            <p className={xq.body}>
+            <p className={`${xq.body} ${styles.phoneCopy}`}>
               The XQ is the moment before the handshake, when it becomes clear they were
               already keeping the same fire. What one protects, the other knows how to carry.
               What one is ready to change, the other has already begun. The quiz does not
@@ -56,8 +56,8 @@ export default function XqPreviewPage() {
           <div className={xq.bandCopy}>
             <p className={xq.kicker}>The eight characters</p>
             <h2 className={xq.h2}>Where they sit</h2>
-            <p className={xq.body}>
-              Hover a figure to read the name, the part they play, and who they belong with.
+            <p className={`${xq.body} ${styles.phoneCopy}`}>
+              Choose a figure to read the name, the part they play, and who they belong with.
             </p>
           </div>
           <PreviewMap />
@@ -69,7 +69,7 @@ export default function XqPreviewPage() {
           <div className={xq.bandCopy}>
             <p className={xq.kicker}>Coming soon</p>
             <h2 className={xq.h2}>Get notified</h2>
-            <p className={xq.body}>
+            <p className={`${xq.body} ${styles.phoneCopy}`}>
               Leave your email and we will tell you when XQ Part One and Part Two go live.
             </p>
           </div>
