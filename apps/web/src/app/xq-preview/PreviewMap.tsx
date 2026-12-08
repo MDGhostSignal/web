@@ -1,11 +1,7 @@
 "use client";
 
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useRef, useState, type ComponentType } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import * as THREE from "three";
-
-import { useIsomorphicLayoutEffect } from "@/motion/useIsomorphicLayoutEffect";
 
 import { ARCHETYPES, type ArchetypeCode } from "@/lib/xq/constants";
 
@@ -38,6 +34,17 @@ export const EMBODIES: Record<ArchetypeCode, string> = {
   "X-P-L": "The Catalyst wants change that reaches people.",
   "X-S-C": "The Designer reimagines the work through form, care, and intention.",
   "X-S-L": "The Architect builds at the scale of a field: a market, a culture, a network.",
+};
+
+const SHARPIE_LOOP: Record<ArchetypeCode, string> = {
+  "C-P-C": "/images/xq-preview/sharpie/steward-loop/steward-stopmotion.png",
+  "C-P-L": "/images/xq-preview/sharpie/shepherd-loop/shepherd-stopmotion.png",
+  "C-S-C": "/images/xq-preview/sharpie/conservator-loop/conservator-stopmotion.png",
+  "C-S-L": "/images/xq-preview/sharpie/institution-builder-loop/institution-builder-stopmotion.png",
+  "X-P-C": "/images/xq-preview/sharpie/reformer-loop/reformer-stopmotion.png",
+  "X-P-L": "/images/xq-preview/sharpie/catalyst-loop/catalyst-stopmotion.png",
+  "X-S-C": "/images/xq-preview/sharpie/designer-loop/designer-stopmotion.png",
+  "X-S-L": "/images/xq-preview/sharpie/architect-loop/architect-stopmotion.png",
 };
 
 export const PLATE: Record<ArchetypeCode, string> = {
@@ -229,193 +236,6 @@ export function ArchetypeGallery() {
   );
 }
 
-type MapCloud = {
-  code: ArchetypeCode;
-  positions: Float32Array;
-  colors: Float32Array;
-  count: number;
-  reachX: number;
-  reachY: number;
-};
-
-type DustFigureProps = {
-  cloud: MapCloud;
-  spinStar?: boolean;
-  shape?: "cube" | "sphere";
-  animate?: boolean;
-  packed?: boolean;
-};
-
-function shadowTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 64;
-  canvas.height = 64;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  const paint = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
-  paint.addColorStop(0, "rgba(28, 28, 28, 0.42)");
-  paint.addColorStop(1, "rgba(28, 28, 28, 0)");
-  ctx.fillStyle = paint;
-  ctx.fillRect(0, 0, 64, 64);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.needsUpdate = true;
-  return texture;
-}
-
-function MapPlacement({
-  cloud,
-  x,
-  y,
-  scale,
-  active,
-  shadowMap,
-  Figure,
-}: {
-  cloud: MapCloud;
-  x: number;
-  y: number;
-  scale: number;
-  active: boolean;
-  shadowMap: THREE.Texture | null;
-  Figure: ComponentType<DustFigureProps>;
-}) {
-  const group = useRef<THREE.Group>(null);
-  const shadow = useRef<THREE.Mesh>(null);
-  const lift = useRef(0);
-
-  useFrame((_, delta) => {
-    const target = active ? 0.16 : 0;
-    lift.current += (target - lift.current) * Math.min(1, delta * 7);
-    if (group.current) group.current.position.y = y + lift.current;
-    const disc = shadow.current;
-    if (!disc) return;
-    disc.position.set(x, y - scale * cloud.reachY * 0.92, -0.4);
-    const material = disc.material as THREE.MeshBasicMaterial;
-    material.opacity = (lift.current / 0.16) * 0.85;
-    const spread = 1 + lift.current * 3;
-    disc.scale.set(spread, spread, 1);
-  });
-
-  return (
-    <>
-      {shadowMap ? (
-        <mesh ref={shadow} position={[x, y - scale * cloud.reachY * 0.92, -0.4]} renderOrder={-1}>
-          <planeGeometry args={[scale * cloud.reachX * 1.6, scale * cloud.reachX * 0.55]} />
-          <meshBasicMaterial map={shadowMap} transparent depthWrite={false} opacity={0} />
-        </mesh>
-      ) : null}
-      <group ref={group} position={[x, y, 0]} scale={scale}>
-        <Figure cloud={cloud} spinStar={cloud.code === "X-S-L"} shape="cube" animate={false} packed />
-      </group>
-    </>
-  );
-}
-
-function MapScene({
-  clouds,
-  active,
-  Figure,
-}: {
-  clouds: MapCloud[];
-  active: ArchetypeCode | null;
-  Figure: ComponentType<DustFigureProps>;
-}) {
-  const camera = useThree((state) => state.camera);
-  const size = useThree((state) => state.size);
-  const worldW = 10;
-  const worldH = worldW * (VIEW_H / VIEW_W);
-  const ortho = camera as THREE.OrthographicCamera;
-  const aspect = size.width / Math.max(size.height, 1);
-  const viewAspect = worldW / worldH;
-  const spanW = aspect > viewAspect ? worldH * aspect : worldW;
-  const spanH = aspect > viewAspect ? worldH : worldW / aspect;
-  ortho.left = -spanW / 2;
-  ortho.right = spanW / 2;
-  ortho.top = spanH / 2;
-  ortho.bottom = -spanH / 2;
-  ortho.updateProjectionMatrix();
-  const shadowMap = useRef<THREE.Texture | null>(null);
-  if (!shadowMap.current && typeof document !== "undefined") shadowMap.current = shadowTexture();
-
-  return (
-    <>
-      <ambientLight intensity={0.85} />
-      <directionalLight position={[40, 60, 80]} intensity={1.6} />
-      <directionalLight position={[-50, 10, -30]} intensity={0.45} />
-      {clouds.map((cloud) => {
-        const anchor = ANCHORS[cloud.code];
-        const x = (anchor.x / VIEW_W) * worldW - worldW / 2;
-        const y = worldH / 2 - (anchor.y / VIEW_H) * worldH;
-        const scale = (worldW * 0.085) / (cloud.reachX * 2);
-        return (
-          <MapPlacement
-            key={cloud.code}
-            cloud={cloud}
-            x={x}
-            y={y}
-            scale={scale}
-            active={active === cloud.code}
-            shadowMap={shadowMap.current}
-            Figure={Figure}
-          />
-        );
-      })}
-    </>
-  );
-}
-
-function MapVoxelLayer({ active }: { active: ArchetypeCode | null }) {
-  const [clouds, setClouds] = useState<MapCloud[] | null>(null);
-  const [Figure, setFigure] = useState<ComponentType<DustFigureProps> | null>(null);
-
-  useIsomorphicLayoutEffect(() => {
-    let running = true;
-    Promise.all([import("./ArchetypeVoxels"), import("./ArchitectVoxels")]).then(
-      ([{ buildCloud, VOXEL_SRC, MAP_COLS }, voxels]) => {
-        if (!running) return;
-        setFigure(() => voxels.DustFigure);
-        Promise.all(
-          GALLERY.map(
-            (code) =>
-              new Promise<HTMLImageElement>((resolve, reject) => {
-                const img = new Image();
-                img.onload = () => resolve(img);
-                img.onerror = () => reject(new Error(code));
-                img.src = VOXEL_SRC[code];
-              }),
-          ),
-        )
-          .then((images) => {
-            if (!running) return;
-            const next = images.flatMap((image, index) => {
-              const cloud = buildCloud(image, MAP_COLS, 2, 1);
-              return cloud ? [{ ...cloud, code: GALLERY[index] }] : [];
-            });
-            if (next.length === GALLERY.length) setClouds(next);
-          })
-          .catch(() => {});
-      },
-    );
-    return () => {
-      running = false;
-    };
-  }, []);
-
-  if (!clouds || !Figure) return null;
-  return (
-    <div className={styles.mapVoxels}>
-      <Canvas
-        gl={{ alpha: true, antialias: true }}
-        orthographic
-        camera={{ position: [0, 0, 30], zoom: 1, near: -40, far: 40 }}
-        dpr={1}
-      >
-        <MapScene clouds={clouds} active={active} Figure={Figure} />
-      </Canvas>
-    </div>
-  );
-}
-
 export function PreviewMap() {
   const { hover, show, hide, pin, arm, choose } = useTip();
 
@@ -467,7 +287,6 @@ export function PreviewMap() {
           </text>
         </g>
       </svg>
-      <MapVoxelLayer active={hover?.code ?? null} />
       {(Object.keys(ANCHORS) as ArchetypeCode[]).map((code) => {
         const anchor = ANCHORS[code];
         const archetype = ARCHETYPES[code];
@@ -500,7 +319,9 @@ export function PreviewMap() {
               show(code, rect.right, rect.top);
             }}
             onBlur={() => hide(code)}
-          />
+          >
+            <img className={styles.mapSharpie} src={SHARPIE_LOOP[code]} alt="" />
+          </button>
         );
       })}
       {hover ? <TipCard tip={hover} /> : null}

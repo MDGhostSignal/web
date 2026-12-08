@@ -1,0 +1,56 @@
+.hero {
+  /* One and a half times a cell of the four-column grid below, including its gaps. */
+  width: calc(1.5 * (100% - 3 * calc(var(--gs-n-32, 32) * var(--gs-px))) / 4);
+  margin: calc(var(--gs-n-32, 32) * var(--gs-px)) 0 0;
+}
+
+.loops {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--gs-n-32, 32) * var(--gs-px));
+  margin-top: calc(var(--gs-n-32, 32) * var(--gs-px));
+}
+
+.loops figure {
+  margin: 0;
+}
+
+.loop {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--gs-n-32, 32) * var(--gs-px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--gs-n-12, 12) * var(--gs-px));
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--gs-text-sm-size);
+  line-height: var(--gs-text-sm-leading);
+}
+
+@media (max-width: 900px) {
+  .loops,
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
