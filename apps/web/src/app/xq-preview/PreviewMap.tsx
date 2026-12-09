@@ -36,15 +36,15 @@ export const EMBODIES: Record<ArchetypeCode, string> = {
   "X-S-L": "The Architect builds at the scale of a field: a market, a culture, a network.",
 };
 
-const SHARPIE_LOOP: Record<ArchetypeCode, string> = {
-  "C-P-C": "/images/xq-preview/sharpie/steward-loop/steward-stopmotion.png",
-  "C-P-L": "/images/xq-preview/sharpie/shepherd-loop/shepherd-stopmotion.png",
-  "C-S-C": "/images/xq-preview/sharpie/conservator-loop/conservator-stopmotion.png",
-  "C-S-L": "/images/xq-preview/sharpie/institution-builder-loop/institution-builder-stopmotion.png",
-  "X-P-C": "/images/xq-preview/sharpie/reformer-loop/reformer-stopmotion.png",
-  "X-P-L": "/images/xq-preview/sharpie/catalyst-loop/catalyst-stopmotion.png",
-  "X-S-C": "/images/xq-preview/sharpie/designer-loop/designer-stopmotion.png",
-  "X-S-L": "/images/xq-preview/sharpie/architect-loop/architect-stopmotion.png",
+const SHARPIE_STILL: Record<ArchetypeCode, string> = {
+  "C-P-C": "/images/xq-preview/sharpie/steward.png",
+  "C-P-L": "/images/xq-preview/sharpie/shepherd.png",
+  "C-S-C": "/images/xq-preview/sharpie/conservator.png",
+  "C-S-L": "/images/xq-preview/sharpie/institution-builder.png",
+  "X-P-C": "/images/xq-preview/sharpie/artisan-reformer.png",
+  "X-P-L": "/images/xq-preview/sharpie/catalyst.png",
+  "X-S-C": "/images/xq-preview/sharpie/designer.png",
+  "X-S-L": "/images/xq-preview/sharpie/architect.png",
 };
 
 export const PLATE: Record<ArchetypeCode, string> = {
@@ -320,7 +320,7 @@ export function PreviewMap() {
             }}
             onBlur={() => hide(code)}
           >
-            <img className={styles.mapSharpie} src={SHARPIE_LOOP[code]} alt="" />
+            <img className={styles.mapSharpie} src={SHARPIE_STILL[code]} alt="" />
           </button>
         );
       })}

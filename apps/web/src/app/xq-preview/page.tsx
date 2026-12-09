@@ -4,6 +4,7 @@ import { XQ_LANDING } from "@/lib/xq/site";
 import { XqFrame } from "@/app/experimental/xq/XqFrame";
 import xq from "@/app/experimental/xq/xq.module.css";
 
+import { HorizonFilm } from "./HorizonFilm";
 import { NotifyForm } from "./NotifyForm";
 import { ReformerBackdrop } from "./ReformerBackdrop";
 import { HeroFigureProvider } from "./HeroFigure";
@@ -16,6 +17,9 @@ export default function XqPreviewPage() {
       <HeroFigureProvider>
       <div className={styles.reformerPage}>
       <Section className={`${xq.landHero} ${styles.heroStage}`}>
+        <div className={styles.horizon} aria-hidden="true">
+          <HorizonFilm />
+        </div>
         <ReformerBackdrop />
         <Container className={`${xq.bandCopy} ${styles.heroCopy}`}>
           <p className={xq.kicker}>GHOSTSignal · XQ</p>
