@@ -32,4 +32,8 @@ Left unstaged on purpose:
 ## Open
 
 - The other seven archetype meshes were not generated.
-- Push only when Martin asks. `main` deploys to Vercel.
+
+## Ship
+
+- Typecheck passed. Stylelint on `src/app/xq-preview/page.module.css` passed. `assets:audit` passed (148 referenced public assets).
+- Pushed `a70763a` and this note to `main`. Live page: `https://www.ghostsignal.cloud/xq-preview`.
