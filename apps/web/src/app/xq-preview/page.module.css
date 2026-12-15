@@ -32,8 +32,7 @@
   background: transparent;
 }
 
-/* The sunrise film plays across the hero. It stays solid through the
-   pairing, then dissolves into the page color at the map. */
+/* Dark field behind the hero. It dissolves into the page color at the map. */
 .horizon {
   position: absolute;
   z-index: 0;
@@ -42,7 +41,7 @@
   bottom: 0;
   left: 0;
   overflow: hidden;
-  background: #0c0b0a;
+  background: var(--gs-tw-stone-900);
   -webkit-mask-image: linear-gradient(
     to bottom,
     #000 0,
@@ -56,6 +55,11 @@
     transparent 100%
   );
   pointer-events: none;
+}
+
+.roomHost {
+  position: absolute;
+  inset: 0;
 }
 
 .horizonFilm {
@@ -85,7 +89,7 @@
   bottom: 0;
   width: 50%;
   z-index: 1;
-  overflow: hidden;
+  overflow: visible;
   pointer-events: none;
 }
 
@@ -101,47 +105,47 @@
 }
 
 .reformerIdle {
-  position: relative;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 120%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+}
+
+.reformerMesh {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
 }
 
 .reformerArt,
-.reformerVoxels {
+.reformerVoxels,
+.reformerStar {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: top center;
+  object-fit: fill;
   pointer-events: none;
 }
 
 .reformerStarDrift {
   position: absolute;
   inset: 0;
-  animation: starDrift 9s ease-in-out infinite;
 }
 
 .reformerStar {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform-origin: 54.13% 9.34%;
-  animation: starLive 56s linear infinite;
+  transform-origin: 26.35% 10.13%;
+  animation: starLive 64s linear infinite;
 }
 
 @keyframes starLive {
-  0% {
-    transform: rotate(0deg) scale(1);
-  }
-
-  50% {
-    transform: rotate(180deg) scale(1.04);
-  }
-
-  100% {
-    transform: rotate(360deg) scale(1);
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -337,8 +341,8 @@
 .mapFigure {
   position: absolute;
   z-index: 2;
-  width: 6.5%;
-  aspect-ratio: 450 / 810.15;
+  width: 9%;
+  aspect-ratio: 2 / 3;
   margin: 0;
   padding: 0;
   border: 0;
@@ -583,21 +587,19 @@
     height: auto;
     min-height: 0;
     margin: 0;
-    overflow: hidden;
+    overflow: visible;
     pointer-events: none;
   }
 
-  .reformerFigure,
-  .reformerIdle,
-  .reformerVoxels {
+  .reformerFigure {
     width: 100%;
     height: 100%;
-    transform: none;
   }
 
-  .reformerVoxels {
-    object-fit: contain;
-    object-position: top center;
+  .reformerIdle {
+    width: 120%;
+    height: auto;
+    aspect-ratio: 2 / 3;
   }
 }
 
@@ -608,7 +610,7 @@
   }
 
   .mapFigure {
-    width: 7%;
+    width: 10%;
     min-width: calc(var(--gs-n-44, 44) * var(--gs-px));
     min-height: calc(var(--gs-n-44, 44) * var(--gs-px));
   }
@@ -797,7 +799,7 @@
     width: 50%;
     height: auto;
     margin: 0;
-    overflow: hidden;
+    overflow: visible;
     pointer-events: none;
   }
 
@@ -809,11 +811,9 @@
     z-index: 0;
   }
 
-  .heroStage .reformerIdle,
-  .heroStage .reformerVoxels {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: top center;
+  .heroStage .reformerIdle {
+    width: 120%;
+    height: auto;
+    aspect-ratio: 2 / 3;
   }
 }

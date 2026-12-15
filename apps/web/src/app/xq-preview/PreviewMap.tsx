@@ -37,14 +37,14 @@ export const EMBODIES: Record<ArchetypeCode, string> = {
 };
 
 const SHARPIE_STILL: Record<ArchetypeCode, string> = {
-  "C-P-C": "/images/xq-preview/sharpie/steward.png",
-  "C-P-L": "/images/xq-preview/sharpie/shepherd.png",
-  "C-S-C": "/images/xq-preview/sharpie/conservator.png",
-  "C-S-L": "/images/xq-preview/sharpie/institution-builder.png",
-  "X-P-C": "/images/xq-preview/sharpie/artisan-reformer.png",
-  "X-P-L": "/images/xq-preview/sharpie/catalyst.png",
-  "X-S-C": "/images/xq-preview/sharpie/designer.png",
-  "X-S-L": "/images/xq-preview/sharpie/architect.png",
+  "C-P-C": "/images/xq-preview/statues/map/steward.png",
+  "C-P-L": "/images/xq-preview/statues/map/shepherd.png",
+  "C-S-C": "/images/xq-preview/statues/map/conservator.png",
+  "C-S-L": "/images/xq-preview/statues/map/institution-builder.png",
+  "X-P-C": "/images/xq-preview/statues/map/artisan-reformer.png",
+  "X-P-L": "/images/xq-preview/statues/map/catalyst.png",
+  "X-S-C": "/images/xq-preview/statues/map/designer.png",
+  "X-S-L": "/images/xq-preview/statues/map/architect.png",
 };
 
 export const PLATE: Record<ArchetypeCode, string> = {
