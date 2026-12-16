@@ -137,8 +137,9 @@ const STEPS: Step[] = [
         text: (
           <>
             Set a permanent <strong>&ldquo;301 redirect&rdquo;</strong> on
-            your old host, pointing directly to your new ART19 RSS (found
-            at: Content &gt; Feeds &gt; Primary Feeds).
+            your old host, pointing directly to your new ART19 RSS Feed URL
+            (found at: Content &gt; Distribution &gt; Primary Feeds &gt; RSS
+            Feed URL).
           </>
         ),
         afterNote:

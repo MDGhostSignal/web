@@ -35,3 +35,31 @@ Not part of this ship. Do not add them unless asked:
 ## Open
 
 - The other seven archetype meshes were not generated.
+
+## Studio ART19 redirect path
+
+Jack’s correction to the Studio migration checklist, item `2-redirect`, inside the step “The Big Step! Changing your address to the new ART19 RSS Feed URL.”
+
+Previous copy told the host to point the 301 at “your new ART19 RSS (found at: Content > Feeds > Primary Feeds).”
+
+Shipped copy:
+
+Set a permanent “301 redirect” on your old host, pointing directly to your new ART19 RSS Feed URL (found at: Content > Distribution > Primary Feeds > RSS Feed URL).
+
+The note under that item is unchanged: place the redirect 3 days before the next episode is published.
+
+### Files
+
+- `apps/web/src/app/studio/migration/MigrationGuide.tsx`
+- `docs/SESSION_LOG_2026-12-16.md`
+
+### Left out
+
+- `AGENTS.md` — trailing newline from `next dev` only
+- Untracked preview and proposal media, statue plates, verify scripts, `FutureType.tsx`, `production/`, and older notes
+
+### Check
+
+- Route: `/studio/migration` (Studio sign-in required). Local `http://localhost:3000/studio/migration` returned 307 to `/studio/login` without a session.
+- From `apps/web`, `npm run typecheck` passed. Lint, lint:css, and assets:audit were not re-run. No CSS or public assets changed.
+- Live page is `https://www.ghostsignal.cloud/studio/migration`. The HTML is behind Studio auth, so a public fetch cannot show the new sentence. Confirm by signing in after Vercel finishes.
