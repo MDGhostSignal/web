@@ -1,3 +1,5 @@
+import { Barlow, Schibsted_Grotesk } from "next/font/google";
+
 import { Section, Container } from "@/components/layout";
 import { XQ_LANDING } from "@/lib/xq/site";
 
@@ -5,29 +7,47 @@ import { XqFrame } from "@/app/experimental/xq/XqFrame";
 import xq from "@/app/experimental/xq/xq.module.css";
 
 import { NotifyForm } from "./NotifyForm";
-import { ReformerBackdrop } from "./ReformerBackdrop";
+import { PreviewHero } from "./PreviewHero";
 import { HeroFigureProvider } from "./HeroFigure";
 import { PreviewMap } from "./PreviewMap";
 import styles from "./page.module.css";
 
+const display = Schibsted_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--xqb-display",
+});
+
+const ui = Barlow({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--xqb-ui",
+});
+
 export default function XqPreviewPage() {
   return (
-    <XqFrame className={styles.pageGround}>
+    <XqFrame className={`${styles.pageGround} ${display.variable} ${ui.variable}`}>
       <HeroFigureProvider>
       <div className={styles.reformerPage}>
       <Section className={`${xq.landHero} ${styles.heroStage}`}>
-        <ReformerBackdrop />
+        <PreviewHero />
         <Container className={`${xq.bandCopy} ${styles.heroCopy}`}>
           <p className={xq.kicker}>GHOSTSignal · XQ</p>
           <h1 className={xq.h1}>{XQ_LANDING.headline}</h1>
           <p className={styles.teaserMark}>Coming soon</p>
           <p className={`${xq.lede} ${styles.phoneCopy}`}>
-            One analysis, in two parts. Part One names the values your company already
-            holds. Part Two shows the kind of partner you are.
+            One analysis in two parts.
+            <br />
+            Part one names the values your company already holds.
+            <br />
+            Part two shows the kind of partner you are.
           </p>
           <p className={`${xq.body} ${styles.phoneCopy}`}>
-            The consolidated XQ is almost ready. Explore the eight characters below, then
-            leave your email to hear when it opens.
+            The consolidated XQ is almost ready.
+            <br />
+            Let&apos;s explore the eight characters below,
+            <br />
+            then leave your email to hear when it opens.
           </p>
         </Container>
         <Container className={styles.heroPairing}>

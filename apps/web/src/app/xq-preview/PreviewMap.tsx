@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 
 import { ARCHETYPES, type ArchetypeCode } from "@/lib/xq/constants";
 
+import { useHeroFigure } from "./HeroFigure";
+import { MapMeshes } from "./MapMeshes";
 import styles from "./page.module.css";
 
 /** Locked shorts from docs/XQ_ARCHETYPE_COPY.md. */
@@ -34,17 +36,6 @@ export const EMBODIES: Record<ArchetypeCode, string> = {
   "X-P-L": "The Catalyst wants change that reaches people.",
   "X-S-C": "The Designer reimagines the work through form, care, and intention.",
   "X-S-L": "The Architect builds at the scale of a field: a market, a culture, a network.",
-};
-
-const SHARPIE_STILL: Record<ArchetypeCode, string> = {
-  "C-P-C": "/images/xq-preview/statues/map/steward.png",
-  "C-P-L": "/images/xq-preview/statues/map/shepherd.png",
-  "C-S-C": "/images/xq-preview/statues/map/conservator.png",
-  "C-S-L": "/images/xq-preview/statues/map/institution-builder.png",
-  "X-P-C": "/images/xq-preview/statues/map/artisan-reformer.png",
-  "X-P-L": "/images/xq-preview/statues/map/catalyst.png",
-  "X-S-C": "/images/xq-preview/statues/map/designer.png",
-  "X-S-L": "/images/xq-preview/statues/map/architect.png",
 };
 
 export const PLATE: Record<ArchetypeCode, string> = {
@@ -140,6 +131,7 @@ export function TipBody({ code }: { code: ArchetypeCode }) {
 }
 
 export function TipCard({ tip }: { tip: Tip }) {
+  const root = document.querySelector("main") ?? document.body;
   return createPortal(
     <div
       className={styles.mapTip}
@@ -152,11 +144,12 @@ export function TipCard({ tip }: { tip: Tip }) {
     >
       <TipBody code={tip.code} />
     </div>,
-    document.body,
+    root,
   );
 }
 
 export function useTip() {
+  const { setCode } = useHeroFigure();
   const [hover, setHover] = useState<Tip | null>(null);
   const pinned = useRef(false);
   const armed = useRef(false);
@@ -174,6 +167,7 @@ export function useTip() {
 
   function pin(code: ArchetypeCode, x: number, y: number) {
     pinned.current = true;
+    setCode(code);
     setHover({ code, x, y, ...place(x, y) });
   }
 
@@ -238,9 +232,13 @@ export function ArchetypeGallery() {
 
 export function PreviewMap() {
   const { hover, show, hide, pin, arm, choose } = useTip();
+  const { setCode } = useHeroFigure();
+  const buttons = useRef(new Map<ArchetypeCode, HTMLButtonElement>());
 
   return (
     <div className={styles.mapWrap}>
+      <div className={styles.mapBoard}>
+      <MapMeshes buttons={buttons} />
       <svg
         className={styles.mapSvg}
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -295,6 +293,10 @@ export function PreviewMap() {
           <button
             key={code}
             type="button"
+            ref={(node) => {
+              if (node) buttons.current.set(code, node);
+              else buttons.current.delete(code);
+            }}
             className={active ? `${styles.mapFigure} ${styles.mapFigureUp}` : styles.mapFigure}
             style={{
               left: `${(anchor.x / VIEW_W) * 100}%`,
@@ -307,6 +309,7 @@ export function PreviewMap() {
             onPointerLeave={() => hide(code)}
             onPointerDown={() => arm(code)}
             onClick={(event) => {
+              setCode(code);
               const rect = event.currentTarget.getBoundingClientRect();
               choose(code, rect.left + rect.width / 2, rect.top, event.detail === 0);
             }}
@@ -320,10 +323,10 @@ export function PreviewMap() {
             }}
             onBlur={() => hide(code)}
           >
-            <img className={styles.mapSharpie} src={SHARPIE_STILL[code]} alt="" />
           </button>
         );
       })}
+      </div>
       {hover ? <TipCard tip={hover} /> : null}
     </div>
   );

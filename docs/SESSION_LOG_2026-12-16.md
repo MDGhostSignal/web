@@ -126,3 +126,44 @@ The page is `force-dynamic` and lists Architect first, then the other seven, eac
 - `assets/xq-archetype-3d/`
 - `AGENTS.md` trailing newline
 - Untracked preview media, statue PNGs, verify scripts, and `production/`
+
+## Preview hero, map, and branding
+
+Local work after `73dc710`. The archetype symbol plates are not part of this ship. That set is still open.
+
+- `/xq-preview` hero uses the Meshy GLBs. Architect is `architect-meshy.glb` at 1.2 scale, top locked, extra height downward. The other seven load their Meshy files when a map figure is clicked or pinned. The star stays on the Architect.
+- Field `#25262C` figure and ground, Mark `#BDBDBD` light. Schibsted Grotesk and Barlow on the page. The map board is Field. Eight figures share one canvas, centered on the grid nodes.
+- Map figures and the hero yaw ±20° through center, about 36 seconds for a full pass. Film grain and a light-following color fringe sit on the hero canvas.
+- `/xq-preview/mesh-trial` uses the same palette. The Architect row is twice as tall as the others.
+- New route `/xq-branding`: design library and an Architect hero in the same palette. The fuselage drawing is gone. The dotted grid stays.
+
+### Files
+
+- `apps/web/src/app/xq-preview/page.tsx`
+- `apps/web/src/app/xq-preview/page.module.css`
+- `apps/web/src/app/xq-preview/PreviewHero.tsx`
+- `apps/web/src/app/xq-preview/PreviewMap.tsx`
+- `apps/web/src/app/xq-preview/MapMeshes.tsx`
+- `apps/web/src/app/xq-preview/ReformerBackdrop.tsx`
+- `apps/web/src/app/xq-preview/mesh-trial/page.tsx`
+- `apps/web/src/app/xq-branding/page.tsx`
+- `apps/web/src/app/xq-branding/page.module.css`
+- `docs/SESSION_LOG_2026-12-16.md`
+
+### Not shipped
+
+- Archetype symbol plates (bowl, crook, shield, hammer, chisel, eye, star). Still in the Grok session image folder. Not concluded.
+- `AGENTS.md` trailing newline
+- `apps/web/.env.local`
+- Untracked preview media, statue PNGs, verify scripts, and `production/`
+
+### Check
+
+- From `apps/web`, `npm run typecheck` passed.
+- Local routes: `http://localhost:3000/xq-preview`, `http://localhost:3000/xq-preview/mesh-trial`, `http://localhost:3000/xq-branding`.
+
+### Deploy status for `73dc710`
+
+GitHub statuses for production deployment `8604989614` and preview `8605060011` are `failure`. Vercel project in those URLs is `rqindex` on the `ghostsignal` team (`dpl_3E7sjXk6HHhg8oWcykJ8RZWGAxvy` production, `dpl_zj6SpLL3Yi8461S15Zah4eQsViSB` preview). The log command is behind that team. This machine’s Vercel CLI is logged in as `hello-6738` on `mddmucs-projects`, so the logs were not readable here.
+
+`https://www.ghostsignal.cloud` still returned 200, served from `fra1`. That is the last successful deployment, not `73dc710`.

@@ -3,6 +3,10 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 import styles from "./page.module.css";
 
@@ -66,15 +70,91 @@ function highestOuterPoint(root: THREE.Object3D) {
   return best;
 }
 
+/**
+ * Grain over the whole frame, and a red/blue split along edges near the pointer light.
+ * Flat field stays neutral because the split is gated by the light's own highlight.
+ */
+const AnalogShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    uTime: { value: 0 },
+    uLight: { value: new THREE.Vector2(0.72, 0.55) },
+    uResolution: { value: new THREE.Vector2(1, 1) },
+  },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    uniform float uTime;
+    uniform vec2 uLight;
+    uniform vec2 uResolution;
+    varying vec2 vUv;
+
+    float luma(vec3 color) {
+      return dot(color, vec3(0.299, 0.587, 0.114));
+    }
+
+    float grain(vec2 uv, float seed) {
+      return fract(sin(dot(uv + seed, vec2(12.9898, 78.233))) * 43758.5453);
+    }
+
+    void main() {
+      vec2 texel = 1.0 / uResolution;
+      float left = luma(texture2D(tDiffuse, vUv + vec2(-2.0 * texel.x, 0.0)).rgb);
+      float right = luma(texture2D(tDiffuse, vUv + vec2(2.0 * texel.x, 0.0)).rgb);
+      float down = luma(texture2D(tDiffuse, vUv + vec2(0.0, -2.0 * texel.y)).rgb);
+      float up = luma(texture2D(tDiffuse, vUv + vec2(0.0, 2.0 * texel.y)).rgb);
+      vec2 grad = vec2(right - left, up - down);
+      float edge = smoothstep(0.012, 0.08, length(grad));
+      float reach = smoothstep(0.55, 0.02, distance(vUv, uLight));
+      float split = edge * reach;
+      vec2 dir = length(grad) > 0.0001 ? normalize(grad) : vec2(0.0);
+      vec2 off = dir * texel * mix(0.0, 8.0, split);
+      vec3 base = texture2D(tDiffuse, vUv).rgb;
+      float r = texture2D(tDiffuse, vUv + off).r;
+      float b = texture2D(tDiffuse, vUv - off).b;
+      vec3 color = mix(base, vec3(r, base.g, b), split);
+      float fine = grain(vUv * uResolution * 0.55, uTime);
+      float clump = grain(floor(vUv * uResolution / 3.0), uTime * 0.37);
+      float noise = fine * 0.65 + clump * 0.35;
+      color += (noise - 0.5) * 0.085;
+      gl_FragColor = vec4(color, 1.0);
+    }
+  `,
+};
+
 /** Architect mesh beside the preview headline. One GLB, pixel ratio capped, still. */
 export function ReformerBackdrop({
   src = MESH_SRC,
   placement = "hero",
   showStar = true,
+  palette,
+  flush = false,
+  figureScale = 1,
+  growDown = false,
+  analog = false,
+  sway = false,
 }: {
   src?: string;
   placement?: "hero" | "center";
   showStar?: boolean;
+  /** When set, field, figure, and key light stay inside that palette. */
+  palette?: { field: string; figure: string; light: string; lightIntensity?: number };
+  /** Drop the fade at the bottom of the field. */
+  flush?: boolean;
+  /** Multiplier on the fitted figure height. 1 matches the other trial rows. */
+  figureScale?: number;
+  /** Keep the fitted top and star where scale 1 put them. Extra height extends down. */
+  growDown?: boolean;
+  /** Film grain, and chromatic fringes where the pointer light meets an edge. */
+  analog?: boolean;
+  /** Slow yaw, 20 degrees each way around the figure's vertical center. */
+  sway?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
 
@@ -93,14 +173,21 @@ export function ReformerBackdrop({
     el.appendChild(canvas);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(FIELD);
-    scene.fog = new THREE.FogExp2(FIELD, 0.08);
+    const field = palette?.field ?? FIELD;
+    const figure = palette?.figure ?? STONE;
+    scene.background = new THREE.Color(field);
+    scene.fog = new THREE.FogExp2(field, 0.08);
     const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 40);
     camera.position.set(0.2, 0.2, 3.35);
     camera.lookAt(placement === "center" ? 0 : 0.9, 0.05, 0);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.015));
-    const pointer = new THREE.PointLight(0xfff6ea, 16, 9, 2);
+    scene.add(new THREE.AmbientLight(palette?.light ?? 0xffffff, palette ? 0.04 : 0.015));
+    const pointer = new THREE.PointLight(
+      palette?.light ?? 0xfff6ea,
+      palette?.lightIntensity ?? 16,
+      9,
+      2,
+    );
     pointer.position.set(1.1, 0.5, 1.8);
     scene.add(pointer);
     const pointerTarget = pointer.position.clone();
@@ -117,12 +204,12 @@ export function ReformerBackdrop({
     const pivot = new THREE.Group();
     scene.add(pivot);
     const stone = new THREE.MeshStandardMaterial({
-      color: STONE,
+      color: figure,
       roughness: 0.84,
       metalness: 0.02,
     });
     const star = showStar ? new THREE.Mesh(starGeometry(), stone) : null;
-    if (star) scene.add(star);
+    if (star) pivot.add(star);
     const materials: THREE.Material[] = [stone];
     let frame = 0;
     let alive = true;
@@ -143,17 +230,39 @@ export function ReformerBackdrop({
       const box = new THREE.Box3().setFromObject(root);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
+      const height = Math.max(size.y, 0.001);
+      const fitted = 1.476 / height;
       root.position.sub(center);
-      root.scale.setScalar(1.476 / Math.max(size.y, 0.001));
+      root.scale.setScalar(fitted);
       pivot.position.set(placement === "center" ? 0 : 1.45, 0.02, 0);
       pivot.add(root);
       root.updateWorldMatrix(true, true);
       if (star) {
         const hand = highestOuterPoint(root);
-        const starScale = 0.92;
+        const starScale = 0.92 * (growDown ? 1 : figureScale);
         star.scale.setScalar(starScale);
         // The geometry is centered, so lift by one tip and the lower point rests on the hand.
-        star.position.set(hand.x, hand.y + 0.2 * starScale, hand.z);
+        pivot.updateWorldMatrix(true, false);
+        const local = pivot.worldToLocal(hand.clone());
+        star.position.set(local.x, local.y + 0.2 * starScale, local.z);
+      }
+      if (growDown && figureScale !== 1) {
+        const grown = fitted * figureScale;
+        root.scale.setScalar(grown);
+        // Top of the unscaled box stays put. (s * yTop - center.y) is the top after T * S.
+        root.position.y -= (grown - fitted) * box.max.y;
+        root.updateWorldMatrix(true, true);
+      } else if (!growDown && figureScale !== 1) {
+        root.scale.setScalar(fitted * figureScale);
+        root.updateWorldMatrix(true, true);
+        if (star) {
+          const hand = highestOuterPoint(root);
+          const starScale = 0.92 * figureScale;
+          star.scale.setScalar(starScale);
+          pivot.updateWorldMatrix(true, false);
+          const local = pivot.worldToLocal(hand.clone());
+          star.position.set(local.x, local.y + 0.2 * starScale, local.z);
+        }
       }
     });
 
@@ -164,17 +273,54 @@ export function ReformerBackdrop({
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     };
-    resize();
-    const observer = new ResizeObserver(resize);
+    const composer = analog
+      ? new EffectComposer(
+          renderer,
+          new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType }),
+        )
+      : null;
+    const analogPass = analog ? new ShaderPass(AnalogShader) : null;
+    if (composer && analogPass) {
+      composer.addPass(new RenderPass(scene, camera));
+      composer.addPass(new OutputPass());
+      composer.addPass(analogPass);
+    }
+    const lightNdc = new THREE.Vector3();
+
+    const fit = () => {
+      resize();
+      if (!composer) return;
+      composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setSize(el.clientWidth || 1, el.clientHeight || 1);
+      analogPass?.uniforms.uResolution.value.set(
+        (el.clientWidth || 1) * renderer.getPixelRatio(),
+        (el.clientHeight || 1) * renderer.getPixelRatio(),
+      );
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
     observer.observe(el);
 
     const clock = new THREE.Clock();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const tick = () => {
       frame = requestAnimationFrame(tick);
       const delta = clock.getDelta();
-      if (star) star.rotation.z += delta * 0.045;
+      if (star && !reducedMotion) star.rotation.z += delta * 0.045;
+      if (sway && !reducedMotion) {
+        // 36 seconds for a full pass: +20°, through center, −20°, and back.
+        const cycle = clock.elapsedTime * ((Math.PI * 2) / 36);
+        pivot.rotation.y = Math.sin(cycle) * ((20 * Math.PI) / 180);
+      }
       pointer.position.lerp(pointerTarget, 1 - Math.exp(-delta * 8));
-      renderer.render(scene, camera);
+      if (composer && analogPass) {
+        lightNdc.copy(pointer.position).project(camera);
+        analogPass.uniforms.uLight.value.set(lightNdc.x * 0.5 + 0.5, lightNdc.y * 0.5 + 0.5);
+        if (!reducedMotion) analogPass.uniforms.uTime.value += delta * 24.0;
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
     };
     tick();
 
@@ -185,13 +331,18 @@ export function ReformerBackdrop({
       observer.disconnect();
       materials.forEach((material) => material.dispose());
       star?.geometry.dispose();
+      composer?.dispose();
       renderer.dispose();
       canvas.remove();
     };
-  }, [src, placement, showStar]);
+  }, [src, placement, showStar, palette, figureScale, growDown, analog, sway]);
 
   return (
-    <div className={styles.horizon} aria-hidden="true">
+    <div
+      className={flush ? `${styles.horizon} ${styles.horizonFlush}` : styles.horizon}
+      style={palette ? { background: palette.field } : undefined}
+      aria-hidden="true"
+    >
       <div className={styles.roomHost} ref={host} />
     </div>
   );
