@@ -144,21 +144,21 @@ export function MapMeshes({
       const width = wrap.clientWidth || 1;
       const height = wrap.clientHeight || 1;
       renderer.setSize(width, height, false);
-      const ratio = renderer.getPixelRatio();
       const bounds = canvas.getBoundingClientRect();
       renderer.autoClear = false;
       renderer.setScissorTest(true);
-      renderer.setViewport(0, 0, width * ratio, height * ratio);
-      renderer.setScissor(0, 0, width * ratio, height * ratio);
+      renderer.setViewport(0, 0, width, height);
+      renderer.setScissor(0, 0, width, height);
       renderer.clear();
       for (const slot of slots) {
         const button = buttons.current?.get(slot.code);
         if (!button) continue;
         const rect = button.getBoundingClientRect();
-        const x = (rect.left - bounds.left) * ratio;
-        const y = (bounds.bottom - rect.bottom) * ratio;
-        const w = rect.width * ratio;
-        const h = rect.height * ratio;
+        // CSS pixels. Three multiplies viewport and scissor by the pixel ratio.
+        const x = rect.left - bounds.left;
+        const y = bounds.bottom - rect.bottom;
+        const w = rect.width;
+        const h = rect.height;
         if (w < 2 || h < 2) continue;
         renderer.setViewport(x, y, w, h);
         renderer.setScissor(x, y, w, h);

@@ -6,7 +6,6 @@ import { createPortal } from "react-dom";
 import { ARCHETYPES, type ArchetypeCode } from "@/lib/xq/constants";
 
 import { useHeroFigure } from "./HeroFigure";
-import { MapMeshes } from "./MapMeshes";
 import styles from "./page.module.css";
 
 /** Locked shorts from docs/XQ_ARCHETYPE_COPY.md. */
@@ -36,6 +35,18 @@ export const EMBODIES: Record<ArchetypeCode, string> = {
   "X-P-L": "The Catalyst wants change that reaches people.",
   "X-S-C": "The Designer reimagines the work through form, care, and intention.",
   "X-S-L": "The Architect builds at the scale of a field: a market, a culture, a network.",
+};
+
+/** Transparent marble plates. Tinted to Mist on the map. */
+const MAP_PLATE: Record<ArchetypeCode, string> = {
+  "C-P-C": "/images/xq-preview/statues/map/steward.png",
+  "C-P-L": "/images/xq-preview/statues/map/shepherd.png",
+  "C-S-C": "/images/xq-preview/statues/map/conservator.png",
+  "C-S-L": "/images/xq-preview/statues/map/institution-builder.png",
+  "X-P-C": "/images/xq-preview/statues/map/artisan-reformer.png",
+  "X-P-L": "/images/xq-preview/statues/map/catalyst.png",
+  "X-S-C": "/images/xq-preview/statues/map/designer.png",
+  "X-S-L": "/images/xq-preview/statues/map/architect.png",
 };
 
 export const PLATE: Record<ArchetypeCode, string> = {
@@ -233,12 +244,10 @@ export function ArchetypeGallery() {
 export function PreviewMap() {
   const { hover, show, hide, pin, arm, choose } = useTip();
   const { setCode } = useHeroFigure();
-  const buttons = useRef(new Map<ArchetypeCode, HTMLButtonElement>());
 
   return (
     <div className={styles.mapWrap}>
       <div className={styles.mapBoard}>
-      <MapMeshes buttons={buttons} />
       <svg
         className={styles.mapSvg}
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -293,10 +302,6 @@ export function PreviewMap() {
           <button
             key={code}
             type="button"
-            ref={(node) => {
-              if (node) buttons.current.set(code, node);
-              else buttons.current.delete(code);
-            }}
             className={active ? `${styles.mapFigure} ${styles.mapFigureUp}` : styles.mapFigure}
             style={{
               left: `${(anchor.x / VIEW_W) * 100}%`,
@@ -323,6 +328,13 @@ export function PreviewMap() {
             }}
             onBlur={() => hide(code)}
           >
+            <span
+              className={styles.mapSharpie}
+              style={{
+                maskImage: `url(${MAP_PLATE[code]})`,
+                WebkitMaskImage: `url(${MAP_PLATE[code]})`,
+              }}
+            />
           </button>
         );
       })}

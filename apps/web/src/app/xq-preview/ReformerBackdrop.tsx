@@ -111,19 +111,21 @@ const AnalogShader = {
       float up = luma(texture2D(tDiffuse, vUv + vec2(0.0, 2.0 * texel.y)).rgb);
       vec2 grad = vec2(right - left, up - down);
       float edge = smoothstep(0.012, 0.08, length(grad));
-      float reach = smoothstep(0.55, 0.02, distance(vUv, uLight));
+      /* Wide enough that a light at the top of the frame still fringes the figure. */
+      float reach = smoothstep(1.4, 0.0, distance(vUv, uLight));
       float split = edge * reach;
       vec2 dir = length(grad) > 0.0001 ? normalize(grad) : vec2(0.0);
       vec2 off = dir * texel * mix(0.0, 8.0, split);
-      vec3 base = texture2D(tDiffuse, vUv).rgb;
+      vec4 baseTex = texture2D(tDiffuse, vUv);
+      vec3 base = baseTex.rgb;
       float r = texture2D(tDiffuse, vUv + off).r;
       float b = texture2D(tDiffuse, vUv - off).b;
-      vec3 color = mix(base, vec3(r, base.g, b), split);
+      vec3 color = mix(base, vec3(r, base.g, b), split * step(0.5, baseTex.a));
       float fine = grain(vUv * uResolution * 0.55, uTime);
       float clump = grain(floor(vUv * uResolution / 3.0), uTime * 0.37);
       float noise = fine * 0.65 + clump * 0.35;
-      color += (noise - 0.5) * 0.085;
-      gl_FragColor = vec4(color, 1.0);
+      color += (noise - 0.5) * 0.015 * baseTex.a;
+      gl_FragColor = vec4(color, baseTex.a);
     }
   `,
 };
@@ -139,6 +141,7 @@ export function ReformerBackdrop({
   growDown = false,
   analog = false,
   sway = false,
+  transparentField = false,
 }: {
   src?: string;
   placement?: "hero" | "center";
@@ -155,6 +158,8 @@ export function ReformerBackdrop({
   analog?: boolean;
   /** Slow yaw, 20 degrees each way around the figure's vertical center. */
   sway?: boolean;
+  /** Leave the field clear so a layer behind the figure can show through. */
+  transparentField?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
 
@@ -175,7 +180,7 @@ export function ReformerBackdrop({
     const scene = new THREE.Scene();
     const field = palette?.field ?? FIELD;
     const figure = palette?.figure ?? STONE;
-    scene.background = new THREE.Color(field);
+    scene.background = transparentField ? null : new THREE.Color(field);
     scene.fog = new THREE.FogExp2(field, 0.08);
     const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 40);
     camera.position.set(0.2, 0.2, 3.35);
@@ -188,7 +193,8 @@ export function ReformerBackdrop({
       9,
       2,
     );
-    pointer.position.set(1.1, 0.5, 1.8);
+    // Top of the frame, where the pointer sits before it has moved onto the figure.
+    pointer.position.set(0.5, 1.45, 1.7);
     scene.add(pointer);
     const pointerTarget = pointer.position.clone();
 
@@ -316,7 +322,7 @@ export function ReformerBackdrop({
       if (composer && analogPass) {
         lightNdc.copy(pointer.position).project(camera);
         analogPass.uniforms.uLight.value.set(lightNdc.x * 0.5 + 0.5, lightNdc.y * 0.5 + 0.5);
-        if (!reducedMotion) analogPass.uniforms.uTime.value += delta * 24.0;
+        if (!reducedMotion) analogPass.uniforms.uTime.value += delta * 3.0;
         composer.render();
       } else {
         renderer.render(scene, camera);
@@ -335,12 +341,20 @@ export function ReformerBackdrop({
       renderer.dispose();
       canvas.remove();
     };
-  }, [src, placement, showStar, palette, figureScale, growDown, analog, sway]);
+  }, [src, placement, showStar, palette, figureScale, growDown, analog, sway, transparentField]);
+
+  const horizonClass = [
+    styles.horizon,
+    flush ? styles.horizonFlush : "",
+    transparentField ? styles.horizonOpen : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div
-      className={flush ? `${styles.horizon} ${styles.horizonFlush}` : styles.horizon}
-      style={palette ? { background: palette.field } : undefined}
+      className={horizonClass}
+      style={palette && !transparentField ? { background: palette.field } : undefined}
       aria-hidden="true"
     >
       <div className={styles.roomHost} ref={host} />

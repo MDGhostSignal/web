@@ -167,3 +167,37 @@ Local work after `73dc710`. The archetype symbol plates are not part of this shi
 GitHub statuses for production deployment `8604989614` and preview `8605060011` are `failure`. Vercel project in those URLs is `rqindex` on the `ghostsignal` team (`dpl_3E7sjXk6HHhg8oWcykJ8RZWGAxvy` production, `dpl_zj6SpLL3Yi8461S15Zah4eQsViSB` preview). The log command is behind that team. This machine’s Vercel CLI is logged in as `hello-6738` on `mddmucs-projects`, so the logs were not readable here.
 
 `https://www.ghostsignal.cloud` still returned 200, served from `fra1`. That is the last successful deployment, not `73dc710`.
+
+## Preview field, map plates, grain
+
+Close of 2026-12-16. The preview map is PNG plates again. The page stays on Field gray.
+
+- Map slots were already on the crossings. The figures were drawn with the screen scale applied twice, so they sat up and to the right. Viewport math is CSS pixels again. The map itself no longer draws the GLBs. It uses the transparent marble plates, tinted Mist, with Field showing through the dark folds.
+- Designer plate: the white gap beside the column, and the wedge under the writing arm, are cut out of `statues/map/designer.png`.
+- Page ground is Field, not Paper. The hero field is transparent so a grayscale watercolor wash (`CloudWash`) shows behind the statue and the lower page. The wash is quiet.
+- Film grain sits above the clouds and the statue, under the headline and the hero text. It reshuffles in place. It does not slide.
+- Analog color fringe on the hero still starts with the pointer at the top of the frame.
+
+### Files
+
+- `apps/web/src/app/xq-preview/page.tsx`
+- `apps/web/src/app/xq-preview/page.module.css`
+- `apps/web/src/app/xq-preview/PreviewHero.tsx`
+- `apps/web/src/app/xq-preview/PreviewMap.tsx`
+- `apps/web/src/app/xq-preview/MapMeshes.tsx`
+- `apps/web/src/app/xq-preview/ReformerBackdrop.tsx`
+- `apps/web/src/app/xq-preview/CloudWash.tsx`
+- `apps/web/src/app/xq-preview/PageGrain.tsx`
+- `apps/web/public/images/xq-preview/statues/map/designer.png`
+- `docs/SESSION_LOG_2026-12-16.md`
+
+### Not shipped
+
+- `XQ Branding/artstyle/` notes and the 1920×1080 cityscape. Local only. Not on the site.
+- Archetype symbol plates. Still open.
+- `AGENTS.md` trailing newline, `.env.local`, untracked preview media, `production/`.
+
+### Check
+
+- Map, grain, clouds, and the cityscape were checked in the browser or by pixel measure during the session.
+- Typecheck was not re-run for this close.

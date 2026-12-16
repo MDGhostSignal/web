@@ -34,6 +34,8 @@ export function PreviewHero() {
       growDown={code === "X-S-L"}
       analog
       sway
+      flush
+      transparentField
       palette={XQ_PALETTE}
     />
   );

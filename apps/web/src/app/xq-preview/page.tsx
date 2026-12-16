@@ -6,7 +6,9 @@ import { XQ_LANDING } from "@/lib/xq/site";
 import { XqFrame } from "@/app/experimental/xq/XqFrame";
 import xq from "@/app/experimental/xq/xq.module.css";
 
+import { CloudWash } from "./CloudWash";
 import { NotifyForm } from "./NotifyForm";
+import { PageGrain } from "./PageGrain";
 import { PreviewHero } from "./PreviewHero";
 import { HeroFigureProvider } from "./HeroFigure";
 import { PreviewMap } from "./PreviewMap";
@@ -29,6 +31,8 @@ export default function XqPreviewPage() {
     <XqFrame className={`${styles.pageGround} ${display.variable} ${ui.variable}`}>
       <HeroFigureProvider>
       <div className={styles.reformerPage}>
+      <CloudWash />
+      <PageGrain />
       <Section className={`${xq.landHero} ${styles.heroStage}`}>
         <PreviewHero />
         <Container className={`${xq.bandCopy} ${styles.heroCopy}`}>

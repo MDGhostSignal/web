@@ -6,8 +6,8 @@
   --xqb-ink: #202425;
   --xqb-mist: #979b9e;
   --xqb-rule: #484a4c;
-  background: var(--xqb-paper);
-  color: var(--xqb-ink);
+  background: var(--xqb-field);
+  color: var(--xqb-mark);
   font-family: var(--xqb-ui), sans-serif;
   overflow-x: clip;
 }
@@ -19,6 +19,8 @@
 
 .reformerPage {
   position: relative;
+  background: var(--xqb-field);
+  color: var(--xqb-mark);
 }
 
 .meshTrialPage {
@@ -109,7 +111,6 @@
 
 .reformerPage > section {
   position: relative;
-  z-index: 1;
 }
 
 .heroStage {
@@ -154,6 +155,31 @@
   inset: 0;
 }
 
+.horizonOpen {
+  background: transparent;
+}
+
+.cloudWash {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Fine fractal grain. The pattern changes. The layer does not move. */
+.pageGrain {
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.62;
+  mix-blend-mode: soft-light;
+}
+
 .horizonFilm {
   display: block;
   width: 100%;
@@ -165,7 +191,7 @@
 .heroStage .heroCopy,
 .heroStage .heroPairing {
   position: relative;
-  z-index: 2;
+  z-index: 4;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -483,8 +509,16 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  background: var(--xqb-mist);
   pointer-events: none;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  /* Marble luminance becomes Mist. The field shows through the darker folds. */
+  mask-mode: luminance;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -680,7 +714,7 @@
   .heroStage .heroCopy,
   .heroStage .heroPairing {
     position: relative;
-    z-index: 2;
+    z-index: 4;
   }
 
   .reformerField {
@@ -872,7 +906,7 @@
   .heroStage .heroCopy,
   .heroStage .heroPairing {
     position: relative;
-    z-index: 2;
+    z-index: 4;
     box-sizing: border-box;
     width: calc(50vw - var(--edge-pad));
     max-width: calc(50vw - var(--edge-pad));
