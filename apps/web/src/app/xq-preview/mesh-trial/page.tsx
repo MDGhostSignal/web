@@ -10,6 +10,8 @@ import { XQ_CHARACTER_PAGES } from "@/lib/xq/site";
 import { ReformerBackdrop } from "../ReformerBackdrop";
 import styles from "../page.module.css";
 
+export const dynamic = "force-dynamic";
+
 const TRIALS = [
   ...XQ_CHARACTER_PAGES.filter((page) => page.slug === "architect"),
   ...XQ_CHARACTER_PAGES.filter((page) => page.slug !== "architect"),
@@ -39,8 +41,13 @@ export default function ArchitectMeshTrialPage() {
           </div>
           <div className={styles.meshTrialStage}>
             <ReformerBackdrop
-              src={`/images/xq-preview/statues/meshes/${character.slug}-hunyuan.glb`}
+              src={
+                character.slug === "architect"
+                  ? "/images/xq-preview/statues/meshes/architect-meshy.glb"
+                  : `/images/xq-preview/statues/meshes/${character.slug}-hunyuan.glb`
+              }
               placement="center"
+              showStar={character.slug === "architect"}
             />
           </div>
         </Section>

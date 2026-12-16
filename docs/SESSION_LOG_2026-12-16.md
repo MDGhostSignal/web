@@ -91,3 +91,38 @@ A second Architect mesh, and a page to look at it. The preview hero still uses `
 
 - Local `http://localhost:3000/xq-preview/mesh-trial` returned 200. The GLB returned 200 (9,570,108 bytes). A desktop capture showed the 50/50 split.
 - `npm run typecheck` passed. `npm run assets:audit` passed (149 assets). Full `npm run lint` still fails on pre-existing scripts and `<img>` warnings, not on this page. Stylelint still fails on a pre-existing `margin-left` in `SiteHeader.module.css`.
+
+## Meshy set on the trial page
+
+Martin added a Meshy Pro key as `MESHY_API_KEY` in `apps/web/.env.local`. That file stays gitignored. The key was not committed.
+
+Seven locked plates went through Meshy 7.5, untextured, original pose, no remesh, no image enhancement. Each GLB is named `{slug}-hunyuan.glb` so the page can find it.
+
+| Slug | Bytes |
+|---|---|
+| steward | 38,995,116 |
+| shepherd | 30,302,556 |
+| conservator | 72,015,180 |
+| institution-builder | 54,236,512 |
+| artisan-reformer | 39,764,312 |
+| catalyst | 39,329,096 |
+| designer | 47,411,052 |
+
+A second Architect mesh used the same Meshy settings on `assets/xq-archetype-3d/architect/01-source/plate-no-star.png`. The page’s first row loads `architect-meshy.glb` (42,530,220 bytes). The older Hunyuan file stays in the meshes folder and is no longer the row’s source. The spinning star is drawn only when `showStar` is true, which is the Architect row and the preview hero. The other seven rows do not draw a star.
+
+The page is `force-dynamic` and lists Architect first, then the other seven, each a 50/50 row. Local HTML at `http://localhost:3000/xq-preview/mesh-trial` included all eight mesh URLs.
+
+### Files in this commit
+
+- `apps/web/src/app/xq-preview/mesh-trial/page.tsx`
+- `apps/web/src/app/xq-preview/ReformerBackdrop.tsx` (`showStar`)
+- `apps/web/public/images/xq-preview/statues/meshes/architect-meshy.glb`
+- `apps/web/public/images/xq-preview/statues/meshes/{steward,shepherd,conservator,institution-builder,artisan-reformer,catalyst,designer}-hunyuan.glb`
+- `docs/SESSION_LOG_2026-12-16.md`
+
+### Still left out
+
+- `apps/web/.env.local`
+- `assets/xq-archetype-3d/`
+- `AGENTS.md` trailing newline
+- Untracked preview media, statue PNGs, verify scripts, and `production/`

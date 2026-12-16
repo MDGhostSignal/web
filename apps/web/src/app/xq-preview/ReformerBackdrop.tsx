@@ -70,9 +70,11 @@ function highestOuterPoint(root: THREE.Object3D) {
 export function ReformerBackdrop({
   src = MESH_SRC,
   placement = "hero",
+  showStar = true,
 }: {
   src?: string;
   placement?: "hero" | "center";
+  showStar?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
 
@@ -119,8 +121,8 @@ export function ReformerBackdrop({
       roughness: 0.84,
       metalness: 0.02,
     });
-    const star = new THREE.Mesh(starGeometry(), stone);
-    scene.add(star);
+    const star = showStar ? new THREE.Mesh(starGeometry(), stone) : null;
+    if (star) scene.add(star);
     const materials: THREE.Material[] = [stone];
     let frame = 0;
     let alive = true;
@@ -146,11 +148,13 @@ export function ReformerBackdrop({
       pivot.position.set(placement === "center" ? 0 : 1.45, 0.02, 0);
       pivot.add(root);
       root.updateWorldMatrix(true, true);
-      const hand = highestOuterPoint(root);
-      const starScale = 0.92;
-      star.scale.setScalar(starScale);
-      // The geometry is centered, so lift by one tip and the lower point rests on the hand.
-      star.position.set(hand.x, hand.y + 0.2 * starScale, hand.z);
+      if (star) {
+        const hand = highestOuterPoint(root);
+        const starScale = 0.92;
+        star.scale.setScalar(starScale);
+        // The geometry is centered, so lift by one tip and the lower point rests on the hand.
+        star.position.set(hand.x, hand.y + 0.2 * starScale, hand.z);
+      }
     });
 
     const resize = () => {
@@ -168,7 +172,7 @@ export function ReformerBackdrop({
     const tick = () => {
       frame = requestAnimationFrame(tick);
       const delta = clock.getDelta();
-      star.rotation.z += delta * 0.045;
+      if (star) star.rotation.z += delta * 0.045;
       pointer.position.lerp(pointerTarget, 1 - Math.exp(-delta * 8));
       renderer.render(scene, camera);
     };
@@ -180,11 +184,11 @@ export function ReformerBackdrop({
       window.removeEventListener("pointermove", onPointer);
       observer.disconnect();
       materials.forEach((material) => material.dispose());
-      star.geometry.dispose();
+      star?.geometry.dispose();
       renderer.dispose();
       canvas.remove();
     };
-  }, [src, placement]);
+  }, [src, placement, showStar]);
 
   return (
     <div className={styles.horizon} aria-hidden="true">
