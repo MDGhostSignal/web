@@ -7,6 +7,46 @@
   position: relative;
 }
 
+.meshTrial {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.meshTrialCopy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--gs-n-16, 16) * var(--gs-px));
+  padding: calc(var(--gs-n-128, 128) * var(--gs-px)) calc(var(--gs-n-48, 48) * var(--gs-px))
+    calc(var(--gs-n-48, 48) * var(--gs-px));
+  color: var(--gs-tw-stone-900);
+}
+
+.meshTrialStage {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.meshTrialStage .horizon {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@media (max-width: 800px) {
+  .meshTrial {
+    grid-template-columns: 1fr;
+  }
+
+  .meshTrialStage {
+    min-height: 70vh;
+  }
+}
+
 /* Status chip, not a section heading. Sits under the hero title so the page reads as a preview. */
 .teaserMark {
   margin: 0;

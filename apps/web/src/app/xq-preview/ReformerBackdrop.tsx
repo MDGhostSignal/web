@@ -67,7 +67,13 @@ function highestOuterPoint(root: THREE.Object3D) {
 }
 
 /** Architect mesh beside the preview headline. One GLB, pixel ratio capped, still. */
-export function ReformerBackdrop() {
+export function ReformerBackdrop({
+  src = MESH_SRC,
+  placement = "hero",
+}: {
+  src?: string;
+  placement?: "hero" | "center";
+}) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -89,7 +95,7 @@ export function ReformerBackdrop() {
     scene.fog = new THREE.FogExp2(FIELD, 0.08);
     const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 40);
     camera.position.set(0.2, 0.2, 3.35);
-    camera.lookAt(0.9, 0.05, 0);
+    camera.lookAt(placement === "center" ? 0 : 0.9, 0.05, 0);
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.015));
     const pointer = new THREE.PointLight(0xfff6ea, 16, 9, 2);
@@ -120,7 +126,7 @@ export function ReformerBackdrop() {
     let alive = true;
 
     const loader = new GLTFLoader();
-    loader.load(MESH_SRC, (gltf) => {
+    loader.load(src, (gltf) => {
       if (!alive) return;
       const root = gltf.scene;
       root.traverse((obj) => {
@@ -137,7 +143,7 @@ export function ReformerBackdrop() {
       const center = box.getCenter(new THREE.Vector3());
       root.position.sub(center);
       root.scale.setScalar(1.476 / Math.max(size.y, 0.001));
-      pivot.position.set(1.45, 0.02, 0);
+      pivot.position.set(placement === "center" ? 0 : 1.45, 0.02, 0);
       pivot.add(root);
       root.updateWorldMatrix(true, true);
       const hand = highestOuterPoint(root);
@@ -178,7 +184,7 @@ export function ReformerBackdrop() {
       renderer.dispose();
       canvas.remove();
     };
-  }, []);
+  }, [src, placement]);
 
   return (
     <div className={styles.horizon} aria-hidden="true">

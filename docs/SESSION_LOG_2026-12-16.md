@@ -63,3 +63,31 @@ The note under that item is unchanged: place the redirect 3 days before the next
 - Route: `/studio/migration` (Studio sign-in required). Local `http://localhost:3000/studio/migration` returned 307 to `/studio/login` without a session.
 - From `apps/web`, `npm run typecheck` passed. Lint, lint:css, and assets:audit were not re-run. No CSS or public assets changed.
 - Live page is `https://www.ghostsignal.cloud/studio/migration`. The HTML is behind Studio auth, so a public fetch cannot show the new sentence. Confirm by signing in after Vercel finishes.
+
+## Architect mesh trial
+
+A second Architect mesh, and a page to look at it. The preview hero still uses `architect.glb`.
+
+- Imagine 3D stayed blocked. This Grok session is team `13b67590-2f9c-4bf2-8a1d-537b8b709f70` (`heymatvond@gmail.com`) with Zero Data Retention still on, so deferred 3D and video requests return 400.
+- One Hunyuan3D-2.1 shape pass from the star-free plate: 531,604 faces, seed 11, octree 384, about 39 seconds. File: `apps/web/public/images/xq-preview/statues/meshes/architect-hunyuan.glb`.
+- New route `/xq-preview/mesh-trial`. Left half is the name and description. Right half is the mesh, star still drawn in code. The page lists every character that has a `{slug}-hunyuan.glb`. Only the Architect file exists.
+- The other seven were not generated. Hunyuan then returned “exceeded your ZeroGPU runs limit.”
+- Next: Martin creates a Meshy account and exports the other seven. Drop each GLB in that meshes folder under `{slug}-hunyuan.glb` and the row appears.
+
+### Files
+
+- `apps/web/src/app/xq-preview/mesh-trial/page.tsx`
+- `apps/web/src/app/xq-preview/ReformerBackdrop.tsx` (optional `src` and `placement`)
+- `apps/web/src/app/xq-preview/page.module.css`
+- `apps/web/public/images/xq-preview/statues/meshes/architect-hunyuan.glb`
+
+### Left out
+
+- `assets/xq-archetype-3d/` (gitignored vault)
+- `AGENTS.md` trailing newline
+- Untracked preview media, statue PNGs, verify scripts, and `production/`
+
+### Check
+
+- Local `http://localhost:3000/xq-preview/mesh-trial` returned 200. The GLB returned 200 (9,570,108 bytes). A desktop capture showed the 50/50 split.
+- `npm run typecheck` passed. `npm run assets:audit` passed (149 assets). Full `npm run lint` still fails on pre-existing scripts and `<img>` warnings, not on this page. Stylelint still fails on a pre-existing `margin-left` in `SiteHeader.module.css`.
