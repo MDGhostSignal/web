@@ -54,6 +54,10 @@ Two hours on the next phase and the operating drafts. Full note: `docs/MEETING_2
 
 Brand outreach is the near-term priority. XQ and Studio continue beside it. Jack’s six-month roles draft is a discussion starter, not the structure. Eighty brands a month was an illustration, not a quota and not a date. XQ visuals were encouraged. Scoring and some site copy stay open. No rollout and no final ownership. Next conversation is December 21, using both drafts and the Flow doc’s reflection questions. No review deadline. Enneagram results go to Jeremy by email, no deadline. Jack will try to share the BBC documentary Why Beauty Matters.
 
+## Relief study
+
+`/xq-preview` is unchanged. `/relief` is a noindex copy of that page. The hero is three Meshy relief meshes (left, center, right) from an approved 1920×1080 marble mural: Architect in the center, columns, birds, flowers, stars, and astrological symbols. A flow map lifts each mesh’s own Z from 5% to full under the pointer. The disk is 15% smaller than the first Immersive Garden falloff, and the edge eases out. Flat stone and the field are both `#e4e0da`. The lifted stone keeps that white and shows form with light and shadow. Launch-video reel research is parked in workspace memory, not built.
+
 ## Left out
 
 Untracked preview videos, proposal media, verify scripts, `production/`, `FutureType.tsx`, and the older statue stills were not part of this pass.

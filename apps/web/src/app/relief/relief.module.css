@@ -1,0 +1,19 @@
+section.hero {
+  min-height: 0;
+  padding-bottom: 0;
+  background: #e4e0da;
+}
+
+.plate {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #e4e0da;
+}
+
+.host {
+  position: absolute;
+  inset: 0;
+}
