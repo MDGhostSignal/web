@@ -645,8 +645,8 @@
   .heroStage .heroPairing {
     grid-column: 1;
     box-sizing: border-box;
-    width: calc(50vw - var(--edge-pad));
-    max-width: calc(50vw - var(--edge-pad));
+    width: 100%;
+    max-width: 100%;
     margin-inline: 0;
     padding-left: calc(var(--gs-n-8, 8) * var(--gs-px));
     padding-right: calc(var(--gs-n-20, 20) * var(--gs-px));
@@ -773,6 +773,80 @@
   }
 }
 
+@media (max-width: 760px) {
+  .reformerPage {
+    --edge-pad: calc(var(--gs-n-20, 20) * var(--gs-px));
+  }
+
+  .heroStage {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: calc(var(--gs-n-32, 32) * var(--gs-px));
+  }
+
+  .heroStage .heroCopy,
+  .heroStage .heroPairing {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .heroStage .horizon {
+    position: relative;
+    order: 1;
+    inset: auto;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    /* Break out of the section padding so the painting meets both screen edges. */
+    margin-left: calc(50% - 50vw);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 94%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 94%, transparent 100%);
+  }
+
+  .heroStage .heroCopy {
+    position: absolute;
+    z-index: 4;
+    right: 0;
+    bottom: calc(var(--gs-n-28, 28) * var(--gs-px));
+    left: 0;
+    width: auto;
+    max-width: none;
+    margin-top: 0;
+  }
+
+  .heroStage .heroPairing {
+    display: none;
+  }
+
+  .heroStage h1 {
+    font-size: clamp(1.85rem, 9vw, 2.6rem);
+  }
+
+  .mapFigure {
+    width: 13.6%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .mapLabel {
+    display: none;
+  }
+
+  .mapTip {
+    right: calc(var(--gs-n-16, 16) * var(--gs-px));
+    bottom: calc(var(--gs-n-16, 16) * var(--gs-px));
+    left: calc(var(--gs-n-16, 16) * var(--gs-px)) !important;
+    top: auto !important;
+    width: auto;
+    max-height: 46vh;
+    overflow: auto;
+    transform: none !important;
+  }
+}
+
 @media (max-width: 640px) {
   .phoneCopy {
     font-size: 0.875rem;
@@ -780,7 +854,7 @@
   }
 
   .reformerPage .heroStage {
-    padding-top: calc(var(--gs-n-96, 96) * var(--gs-px));
+    padding-top: 0;
     padding-bottom: calc(var(--gs-n-32, 32) * var(--gs-px));
   }
 
@@ -909,8 +983,8 @@
     position: relative;
     z-index: 4;
     box-sizing: border-box;
-    width: calc(50vw - var(--edge-pad));
-    max-width: calc(50vw - var(--edge-pad));
+    width: 100%;
+    max-width: 100%;
     margin-inline: 0;
   }
 

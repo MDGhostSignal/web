@@ -249,6 +249,10 @@ export function ReformerBackdrop({
         courtTexture.repeat.set(x, 1);
         courtTexture.offset.set((1 - x) * 0.5, 0);
       }
+      if (window.matchMedia("(max-width: 760px)").matches) {
+        // Positive V keeps the cloud hole in frame and drops it below the top edge.
+        courtTexture.offset.y += 0.16;
+      }
     };
     const fitWall = () => {
       // Square to the lens, a little past the frame, so the painting has no corner gap.
@@ -279,7 +283,7 @@ export function ReformerBackdrop({
     // Decay 4.5 is 20% inside the previous pool, and 40% inside decay 2.
     // The intensity lift keeps the center as bright as decay 2 at the figure.
     const pointer = new THREE.PointLight(
-      palette?.light ?? 0xfff6ea,
+      0xd6c7a2,
       (palette?.lightIntensity ?? 16) * (pointerReveal ? 1 : 0.5) * 3.79,
       0,
       4.5,
@@ -333,7 +337,8 @@ export function ReformerBackdrop({
       const fitted = 1.476 / height;
       root.position.sub(center);
       root.scale.setScalar(fitted);
-      pivot.position.set(placement === "center" ? 0 : 1.45, 0.02, 0);
+      pivot.position.set(0, 0.02, 0);
+      placeFigure();
       pivot.add(root);
       root.updateWorldMatrix(true, true);
       if (star) {
@@ -365,11 +370,20 @@ export function ReformerBackdrop({
       }
     });
 
+    const placeFigure = () => {
+      const compact =
+        placement !== "center" && window.matchMedia("(max-width: 760px)").matches;
+      pivot.position.x = placement === "center" ? 0 : compact ? 0.15 : 1.45;
+      pivot.position.y = compact ? -0.42 : 0.02;
+      camera.position.z = compact ? 2.55 : 3.35;
+      camera.lookAt(placement === "center" ? 0 : compact ? 0.1 : 0.9, compact ? 0.12 : 0.05, 0);
+    };
     const resize = () => {
       const width = el.clientWidth || 1;
       const height = el.clientHeight || 1;
       renderer.setSize(width, height, false);
-      camera.aspect = width / height;
+      camera.aspect = width / Math.max(height, 1);
+      placeFigure();
       camera.updateProjectionMatrix();
     };
     const composer =

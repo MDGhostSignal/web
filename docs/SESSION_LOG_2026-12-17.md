@@ -30,6 +30,10 @@ The mesh trial route is deleted. `architect-hunyuan.glb` and `architect.glb` go 
 
 The map board is 80% of the content width above 1100px, centered. Below that it stays full width so the figures still fit.
 
+## Mobile
+
+Below 760px the hero is its own screen. The painting is full width and starts at the top. The statue is larger and sits lower. The first text block, including “With whom do you belong?”, overlays the bottom of that screen. The pairing block is hidden. The fade into the page gray is the bottom 6% of that screen. Map figures are 13.6% of the board, and the axis words are hidden. The pointer light is a slight warm gray, `#D6C7A2`.
+
 ## Left out
 
 Untracked preview videos, proposal media, verify scripts, `production/`, `FutureType.tsx`, and the older statue stills were not part of this pass.
