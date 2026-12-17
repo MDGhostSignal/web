@@ -24,6 +24,12 @@ XQ preview hero. Shipped on `feature/xq-preview-tease` and `main`.
 - `apps/web/public/images/xq-preview/hero-court.jpg`
 - `docs/SESSION_LOG_2026-12-17.md`
 
+## Follow-up
+
+The mesh trial page was reading the `meshes` folder with `fs.existsSync`, so Vercel packed the GLBs into the function (319 MB, over the 250 MB limit). The page now lists the eight characters in code and is static. The GLBs stay in `public/` and are not part of the function.
+
+The map board is 80% of the content width above 1100px, centered. Below that it stays full width so the figures still fit.
+
 ## Left out
 
 Untracked preview videos, proposal media, verify scripts, `production/`, `FutureType.tsx`, and the older statue stills were not part of this pass.

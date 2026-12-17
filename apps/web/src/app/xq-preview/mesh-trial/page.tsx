@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { Barlow, Schibsted_Grotesk } from "next/font/google";
 
 import { Section } from "@/components/layout";
@@ -30,24 +28,10 @@ const TRIAL_PALETTE = {
   lightIntensity: 28,
 };
 
-export const dynamic = "force-dynamic";
-
 const TRIALS = [
   ...XQ_CHARACTER_PAGES.filter((page) => page.slug === "architect"),
   ...XQ_CHARACTER_PAGES.filter((page) => page.slug !== "architect"),
-].filter((page) =>
-  fs.existsSync(
-    path.join(
-      process.cwd(),
-      "public",
-      "images",
-      "xq-preview",
-      "statues",
-      "meshes",
-      `${page.slug}-hunyuan.glb`,
-    ),
-  ),
-);
+];
 
 export default function ArchitectMeshTrialPage() {
   return (
