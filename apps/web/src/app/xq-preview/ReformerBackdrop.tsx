@@ -12,6 +12,7 @@ import styles from "./page.module.css";
 import { renderBudget } from "./renderBudget";
 
 const MESH_SRC = "/images/xq-preview/statues/meshes/architect-meshy.glb";
+const STAR_SRC = "/images/xq-preview/statues/meshes/architect-star-meshy.glb?v=2";
 /**
  * First render aimed the file's +Z at the camera and showed the bun and the
  * back of the cloak. The plate front is the opposite face.
@@ -20,35 +21,6 @@ const ASSET_FRONT = new THREE.Vector3(0, 0, -1);
 /** --gs-tw-stone-900, the same black as the field. */
 const STONE = 0x1c1917;
 const FIELD = 0x1c1917;
-
-/**
- * Compass rose in the XY plane. Every point is the same length, the length
- * of the shorter points, with a deep cut back to the center. The slab is thin.
- */
-function starGeometry() {
-  const shape = new THREE.Shape();
-  const spikes = 8;
-  const steps = spikes * 2;
-  const tipLength = 0.2;
-  const inner = 0.028;
-  for (let i = 0; i < steps; i += 1) {
-    const tip = i % 2 === 0;
-    const radius = tip ? tipLength : inner;
-    const angle = (i / steps) * Math.PI * 2 - Math.PI / 2;
-    const x = Math.cos(angle) * radius;
-    const y = Math.sin(angle) * radius;
-    if (i === 0) shape.moveTo(x, y);
-    else shape.lineTo(x, y);
-  }
-  shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.008,
-    bevelEnabled: false,
-  });
-  geometry.center();
-  geometry.computeVertexNormals();
-  return geometry;
-}
 
 /** Upper point on the raised-hand side. Screen left is -X with the camera on +Z. */
 function highestOuterPoint(root: THREE.Object3D) {
@@ -311,8 +283,9 @@ export function ReformerBackdrop({
       roughness: 0.84,
       metalness: 0.02,
     });
-    const star = showStar ? new THREE.Mesh(starGeometry(), stone) : null;
-    if (star) pivot.add(star);
+    const star = new THREE.Group();
+    let starReady = false;
+    if (showStar) pivot.add(star);
     const materials: THREE.Material[] = [stone];
     let frame = 0;
     let alive = true;
@@ -341,15 +314,7 @@ export function ReformerBackdrop({
       placeFigure();
       pivot.add(root);
       root.updateWorldMatrix(true, true);
-      if (star) {
-        const hand = highestOuterPoint(root);
-        const starScale = 0.92 * (growDown ? 1 : figureScale);
-        star.scale.setScalar(starScale);
-        // The geometry is centered, so lift by one tip and the lower point rests on the hand.
-        pivot.updateWorldMatrix(true, false);
-        const local = pivot.worldToLocal(hand.clone());
-        star.position.set(local.x, local.y + 0.2 * starScale, local.z);
-      }
+      if (showStar && starReady) placeStar(root);
       if (growDown && figureScale !== 1) {
         const grown = fitted * figureScale;
         root.scale.setScalar(grown);
@@ -359,16 +324,44 @@ export function ReformerBackdrop({
       } else if (!growDown && figureScale !== 1) {
         root.scale.setScalar(fitted * figureScale);
         root.updateWorldMatrix(true, true);
-        if (star) {
-          const hand = highestOuterPoint(root);
-          const starScale = 0.92 * figureScale;
-          star.scale.setScalar(starScale);
-          pivot.updateWorldMatrix(true, false);
-          const local = pivot.worldToLocal(hand.clone());
-          star.position.set(local.x, local.y + 0.2 * starScale, local.z);
-        }
+        if (showStar && starReady) placeStar(root);
       }
     });
+    const placeStar = (root: THREE.Object3D) => {
+      const hand = highestOuterPoint(root);
+      const span = 0.23 * (growDown ? 1 : figureScale);
+      star.scale.setScalar(span);
+      pivot.updateWorldMatrix(true, false);
+      const local = pivot.worldToLocal(hand.clone());
+      star.position.set(local.x, local.y + span * 0.72, local.z + span * 0.12);
+    };
+    if (showStar) {
+      loader.load(STAR_SRC, (gltf) => {
+        if (!alive) return;
+        const model = gltf.scene;
+        model.traverse((obj) => {
+          const mesh = obj as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          mesh.geometry.computeVertexNormals();
+          mesh.material = stone;
+        });
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        const thin = Math.min(size.x, size.y, size.z);
+        if (thin === size.y) model.rotateX(Math.PI / 2);
+        else if (thin === size.x) model.rotateY(Math.PI / 2);
+        const fitted = new THREE.Box3().setFromObject(model);
+        const fittedSize = fitted.getSize(new THREE.Vector3());
+        const center = fitted.getCenter(new THREE.Vector3());
+        const longest = Math.max(fittedSize.x, fittedSize.y, fittedSize.z, 0.001);
+        model.position.sub(center);
+        model.scale.setScalar(1 / longest);
+        star.add(model);
+        starReady = true;
+        const figure = pivot.children.find((child) => child !== star);
+        if (figure) placeStar(figure);
+      });
+    }
 
     const placeFigure = () => {
       const compact =
@@ -465,7 +458,10 @@ export function ReformerBackdrop({
       wall.geometry.dispose();
       wallMaterial.dispose();
       courtTexture?.dispose();
-      star?.geometry.dispose();
+      star.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (mesh.isMesh) mesh.geometry.dispose();
+      });
       composer?.dispose();
       renderer.dispose();
       canvas.remove();
