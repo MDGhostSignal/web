@@ -3,6 +3,7 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import styles from "./page.module.css";
 
 /**
  * R3F replacement for the CSS-3D orbiting moon. Three real PBR
@@ -105,7 +106,7 @@ export default function HarmonyOrbs({ controlRef, brandColors = false }: Harmony
   }, []);
 
   return (
-    <div ref={wrapperRef} className="harmonyOrbsRoot" aria-hidden="true">
+    <div ref={wrapperRef} className={styles.harmonyOrbsRoot} aria-hidden="true">
       {active ? (
         <Canvas
           dpr={[1, 1.25]}

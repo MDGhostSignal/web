@@ -11,6 +11,7 @@ import {
 } from "@react-three/postprocessing";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import styles from "./page.module.css";
 
 /**
  * Binary-star wow scene for the Values section. Two PBR-shaded spheres
@@ -84,7 +85,7 @@ export default function ValuesBinary({
   }, []);
 
   return (
-    <div ref={wrapperRef} className="valuesBinaryRoot" aria-hidden="true">
+    <div ref={wrapperRef} className={styles.valuesBinaryRoot} aria-hidden="true">
       {active ? (
         <Canvas
           dpr={[1, 1.25]}

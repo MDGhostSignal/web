@@ -403,7 +403,7 @@
 /* Inner wrapper that the React component renders. We give it
    width/height: 100% so R3F's <Canvas> resizes correctly when the
    outer wrapper's clamp recalculates. */
-:global(.valuesBinaryRoot) {
+.valuesBinaryRoot {
   width: 100%;
   height: 100%;
   /* The canvas itself takes pointer events for the drag handler;
@@ -580,7 +580,7 @@
   inset: -100%;
   pointer-events: none;
 }
-:global(.harmonyOrbsRoot) {
+.harmonyOrbsRoot {
   width: 100%;
   height: 100%;
 }

@@ -38,6 +38,10 @@ Below 760px the hero is its own screen. The painting is full width and starts at
 
 The flat equal-point star is gone. Meshy 7.5 built `architect-star-meshy.glb` from the plate, untextured, no remesh, no image cleanup. The first still cut off the lower tip, so the mesh was blunt. A second still kept the full bottom point. The star is half the first size and sits just above the raised hand.
 
+## Dev server
+
+`/xq-preview` returned 500 because `what-is-this/page.module.css` had bare `:global()` selectors. `.valuesBinaryRoot` and `.harmonyOrbsRoot` are module classes now, and the two components use them. The preview returned 200 after that.
+
 ## Left out
 
 Untracked preview videos, proposal media, verify scripts, `production/`, `FutureType.tsx`, and the older statue stills were not part of this pass.
