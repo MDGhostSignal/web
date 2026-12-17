@@ -11,7 +11,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import styles from "./page.module.css";
 import { renderBudget } from "./renderBudget";
 
-const MESH_SRC = "/images/xq-preview/statues/meshes/architect.glb";
+const MESH_SRC = "/images/xq-preview/statues/meshes/architect-meshy.glb";
 /**
  * First render aimed the file's +Z at the camera and showed the bun and the
  * back of the cloak. The plate front is the opposite face.

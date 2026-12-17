@@ -12,7 +12,7 @@ XQ preview hero. Shipped on `feature/xq-preview-tease` and `main`.
 - Edges near the pointer pick up a soft gold fringe, not red/blue. Peak mix is `0.55`.
 - Narrow screens, machines with four cores or fewer, and machines with 4 GB or less skip the extra color pass, render at 1:1, simplify the cloud wash, and hold the page grain still. The hero stops while it is off screen. Both canvases stop while the tab is hidden.
 
-`/xq-preview/mesh-trial` and `/xq-branding` still have their standing light. They share the wall and the shorter pointer, not the hero painting.
+`/xq-branding` still has its standing light. It shares the wall and the shorter pointer, not the hero painting. `/xq-preview/mesh-trial` is removed so that route is not deployed.
 
 ## Files
 
@@ -26,7 +26,7 @@ XQ preview hero. Shipped on `feature/xq-preview-tease` and `main`.
 
 ## Follow-up
 
-The mesh trial page was reading the `meshes` folder with `fs.existsSync`, so Vercel packed the GLBs into the function (319 MB, over the 250 MB limit). The page now lists the eight characters in code and is static. The GLBs stay in `public/` and are not part of the function.
+The mesh trial route is deleted. `architect-hunyuan.glb` and `architect.glb` go with it. They were only used there. The preview hero still serves the seven Hunyuan meshes and `architect-meshy.glb` from `public/`. Those stay, and they are the large files.
 
 The map board is 80% of the content width above 1100px, centered. Below that it stays full width so the figures still fit.
 
