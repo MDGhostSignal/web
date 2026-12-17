@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 import styles from "./page.module.css";
+import { renderBudget } from "./renderBudget";
 
 const VERT = /* glsl */ `
   varying vec2 vUv;
@@ -19,6 +20,7 @@ const FRAG = /* glsl */ `
   varying vec2 vUv;
   uniform float uTime;
   uniform vec2 uRes;
+  uniform int uOctaves;
 
   vec2 hash2(vec2 p) {
     p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
@@ -41,6 +43,7 @@ const FRAG = /* glsl */ `
     float a = 0.55;
     mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
     for (int i = 0; i < 4; i++) {
+      if (i >= uOctaves) break;
       v += a * noise(p);
       p = rot * p * 2.05 + vec2(1.7, 9.2);
       a *= 0.5;
@@ -83,13 +86,15 @@ export function CloudWash() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const budget = renderBudget();
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(budget.pixelRatio);
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const scene = new THREE.Scene();
     const uniforms = {
       uTime: { value: 0 },
       uRes: { value: new THREE.Vector2(1, 1) },
+      uOctaves: { value: budget.low ? 2 : 4 },
     };
     const material = new THREE.ShaderMaterial({
       vertexShader: VERT,
@@ -110,15 +115,24 @@ export function CloudWash() {
 
     const clock = new THREE.Clock();
     let frame = 0;
-    const tick = () => {
-      frame = requestAnimationFrame(tick);
-      if (!reduced) uniforms.uTime.value += clock.getDelta();
+    const loop = () => {
+      if (document.hidden) {
+        frame = 0;
+        return;
+      }
+      frame = requestAnimationFrame(loop);
+      if (!reduced) uniforms.uTime.value += Math.min(clock.getDelta(), 0.05);
       renderer.render(scene, camera);
     };
-    tick();
+    const poke = () => {
+      if (!frame && !document.hidden) loop();
+    };
+    document.addEventListener("visibilitychange", poke);
+    poke();
 
     return () => {
       cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", poke);
       window.removeEventListener("resize", resize);
       mesh.geometry.dispose();
       material.dispose();

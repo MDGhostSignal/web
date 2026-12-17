@@ -9,6 +9,7 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 import styles from "./page.module.css";
+import { renderBudget } from "./renderBudget";
 
 const MESH_SRC = "/images/xq-preview/statues/meshes/architect.glb";
 /**
@@ -71,7 +72,7 @@ function highestOuterPoint(root: THREE.Object3D) {
 }
 
 /**
- * Grain over the whole frame, and a red/blue split along edges near the pointer light.
+ * Grain over the whole frame, and a gold split along edges near the pointer light.
  * Flat field stays neutral because the split is gated by the light's own highlight.
  */
 const AnalogShader = {
@@ -110,7 +111,7 @@ const AnalogShader = {
       float down = luma(texture2D(tDiffuse, vUv + vec2(0.0, -2.0 * texel.y)).rgb);
       float up = luma(texture2D(tDiffuse, vUv + vec2(0.0, 2.0 * texel.y)).rgb);
       vec2 grad = vec2(right - left, up - down);
-      float edge = smoothstep(0.012, 0.08, length(grad));
+      float edge = smoothstep(0.0, 0.16, length(grad));
       /* Wide enough that a light at the top of the frame still fringes the figure. */
       float reach = smoothstep(1.4, 0.0, distance(vUv, uLight));
       float split = edge * reach;
@@ -118,13 +119,19 @@ const AnalogShader = {
       vec2 off = dir * texel * mix(0.0, 8.0, split);
       vec4 baseTex = texture2D(tDiffuse, vUv);
       vec3 base = baseTex.rgb;
-      float r = texture2D(tDiffuse, vUv + off).r;
-      float b = texture2D(tDiffuse, vUv - off).b;
-      vec3 color = mix(base, vec3(r, base.g, b), split * step(0.5, baseTex.a));
+      float plusL = luma(texture2D(tDiffuse, vUv + off).rgb);
+      float minusL = luma(texture2D(tDiffuse, vUv - off).rgb);
+      float lean = clamp(plusL - minusL, -1.0, 1.0);
+      vec3 gold = vec3(0.86, 0.70, 0.38);
+      vec3 deepGold = vec3(0.42, 0.28, 0.08);
+      vec3 fringe = mix(deepGold, gold, lean * 0.5 + 0.5);
+      float mask = split * smoothstep(0.2, 0.85, baseTex.a) * 0.55;
+      vec3 color = mix(base, fringe, mask);
       float fine = grain(vUv * uResolution * 0.55, uTime);
       float clump = grain(floor(vUv * uResolution / 3.0), uTime * 0.37);
       float noise = fine * 0.65 + clump * 0.35;
-      color += (noise - 0.5) * 0.015 * baseTex.a;
+      /* Full-frame dither. Breaks the 8-bit steps in the light falloff. */
+      color += (noise - 0.5) * 0.022;
       gl_FragColor = vec4(color, baseTex.a);
     }
   `,
@@ -142,6 +149,8 @@ export function ReformerBackdrop({
   analog = false,
   sway = false,
   transparentField = false,
+  pointerReveal = false,
+  court,
 }: {
   src?: string;
   placement?: "hero" | "center";
@@ -154,12 +163,16 @@ export function ReformerBackdrop({
   figureScale?: number;
   /** Keep the fitted top and star where scale 1 put them. Extra height extends down. */
   growDown?: boolean;
-  /** Film grain, and chromatic fringes where the pointer light meets an edge. */
+  /** Film grain, and gold fringes where the pointer light meets an edge. */
   analog?: boolean;
   /** Slow yaw, 20 degrees each way around the figure's vertical center. */
   sway?: boolean;
   /** Leave the field clear so a layer behind the figure can show through. */
   transparentField?: boolean;
+  /** No standing light on the figure. The pointer is what makes it visible. */
+  pointerReveal?: boolean;
+  /** Dark painted field for the hero wall. The map never receives it. */
+  court?: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
 
@@ -167,8 +180,9 @@ export function ReformerBackdrop({
     const el = host.current;
     if (!el) return;
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    const budget = renderBudget();
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false });
+    renderer.setPixelRatio(budget.pixelRatio);
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -181,22 +195,99 @@ export function ReformerBackdrop({
     const field = palette?.field ?? FIELD;
     const figure = palette?.figure ?? STONE;
     scene.background = transparentField ? null : new THREE.Color(field);
-    scene.fog = new THREE.FogExp2(field, 0.08);
+    scene.fog = new THREE.FogExp2(field, 0.045);
     const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 40);
     camera.position.set(0.2, 0.2, 3.35);
     camera.lookAt(placement === "center" ? 0 : 0.9, 0.05, 0);
+    // Layer 1 is the wall only, so the resting pool never holds the figure out of the dark.
+    camera.layers.enable(1);
 
-    scene.add(new THREE.AmbientLight(palette?.light ?? 0xffffff, palette ? 0.04 : 0.015));
+    scene.add(
+      new THREE.AmbientLight(
+        palette?.light ?? 0xffffff,
+        pointerReveal ? 0 : palette ? 0.012 : 0.015,
+      ),
+    );
+    const wallMaterial = new THREE.MeshStandardMaterial({
+      color: field,
+      roughness: 1,
+      metalness: 0,
+    });
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(28, 16), wallMaterial);
+    wall.position.set(placement === "center" ? 0 : 0.7, 0.15, -1.7);
+    wall.layers.enable(1);
+    scene.add(wall);
+    let courtTexture: THREE.Texture | null = null;
+    if (court) {
+      const textures = new THREE.TextureLoader();
+      textures.load(court, (tex) => {
+        if (!alive) {
+          tex.dispose();
+          return;
+        }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        wallMaterial.map = tex;
+        wallMaterial.color.set(0xc4c4c4);
+        wallMaterial.needsUpdate = true;
+        courtTexture = tex;
+        fitCourt();
+      });
+    }
+    const COURT_ASPECT = 4 / 3;
+    const fitCourt = () => {
+      if (!courtTexture) return;
+      const frame = Math.max(camera.aspect, 0.01);
+      courtTexture.wrapS = THREE.ClampToEdgeWrapping;
+      courtTexture.wrapT = THREE.ClampToEdgeWrapping;
+      if (frame > COURT_ASPECT) {
+        const y = COURT_ASPECT / frame;
+        courtTexture.repeat.set(1, y);
+        courtTexture.offset.set(0, (1 - y) * 0.5);
+      } else {
+        const x = frame / COURT_ASPECT;
+        courtTexture.repeat.set(x, 1);
+        courtTexture.offset.set((1 - x) * 0.5, 0);
+      }
+    };
+    const fitWall = () => {
+      // Square to the lens, a little past the frame, so the painting has no corner gap.
+      const dist = 5;
+      const look = new THREE.Vector3();
+      camera.getWorldDirection(look);
+      wall.position.copy(camera.position).addScaledVector(look, dist);
+      wall.quaternion.copy(camera.quaternion);
+      const height = 2 * Math.tan((camera.fov * Math.PI) / 360) * dist * 1.12;
+      const width = height * camera.aspect;
+      wall.scale.set(width / 28, height / 16, 1);
+      fitCourt();
+    };
+    const pool = new THREE.PointLight(palette?.light ?? 0xbdbdbd, 7, 0, 2);
+    pool.position.set(placement === "center" ? -0.15 : 0.35, 1.15, 0.15);
+    pool.layers.set(1);
+    scene.add(pool);
+    if (!pointerReveal) {
+      const rest = new THREE.PointLight(
+        palette?.light ?? 0xfff6ea,
+        palette?.lightIntensity ?? 16,
+        0,
+        2,
+      );
+      rest.position.set(0.5, 1.45, 1.7);
+      scene.add(rest);
+    }
+    // Decay 4.5 is 20% inside the previous pool, and 40% inside decay 2.
+    // The intensity lift keeps the center as bright as decay 2 at the figure.
     const pointer = new THREE.PointLight(
       palette?.light ?? 0xfff6ea,
-      palette?.lightIntensity ?? 16,
-      9,
-      2,
+      (palette?.lightIntensity ?? 16) * (pointerReveal ? 1 : 0.5) * 3.79,
+      0,
+      4.5,
     );
-    // Top of the frame, where the pointer sits before it has moved onto the figure.
-    pointer.position.set(0.5, 1.45, 1.7);
+    const pointerPark = new THREE.Vector3(0.5, 8, 1.7);
+    pointer.position.copy(pointerPark);
     scene.add(pointer);
-    const pointerTarget = pointer.position.clone();
+    const pointerTarget = pointerPark.clone();
 
     const onPointer = (event: PointerEvent) => {
       const rect = el.getBoundingClientRect();
@@ -205,7 +296,9 @@ export function ReformerBackdrop({
       const y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       pointerTarget.set(x * 2.6 + 0.5, y * 1.45, 1.7);
     };
+    const parkPointer = () => pointerTarget.copy(pointerPark);
     window.addEventListener("pointermove", onPointer);
+    window.addEventListener("pointerleave", parkPointer);
 
     const pivot = new THREE.Group();
     scene.add(pivot);
@@ -279,13 +372,14 @@ export function ReformerBackdrop({
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     };
-    const composer = analog
-      ? new EffectComposer(
-          renderer,
-          new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType }),
-        )
-      : null;
-    const analogPass = analog ? new ShaderPass(AnalogShader) : null;
+    const composer =
+      analog && !budget.low
+        ? new EffectComposer(
+            renderer,
+            new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }),
+          )
+        : null;
+    const analogPass = composer ? new ShaderPass(AnalogShader) : null;
     if (composer && analogPass) {
       composer.addPass(new RenderPass(scene, camera));
       composer.addPass(new OutputPass());
@@ -295,6 +389,7 @@ export function ReformerBackdrop({
 
     const fit = () => {
       resize();
+      fitWall();
       if (!composer) return;
       composer.setPixelRatio(renderer.getPixelRatio());
       composer.setSize(el.clientWidth || 1, el.clientHeight || 1);
@@ -309,9 +404,14 @@ export function ReformerBackdrop({
 
     const clock = new THREE.Clock();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const tick = () => {
-      frame = requestAnimationFrame(tick);
-      const delta = clock.getDelta();
+    let onScreen = true;
+    const loop = () => {
+      if (document.hidden || !onScreen) {
+        frame = 0;
+        return;
+      }
+      frame = requestAnimationFrame(loop);
+      const delta = Math.min(clock.getDelta(), 0.05);
       if (star && !reducedMotion) star.rotation.z += delta * 0.045;
       if (sway && !reducedMotion) {
         // 36 seconds for a full pass: +20°, through center, −20°, and back.
@@ -328,20 +428,35 @@ export function ReformerBackdrop({
         renderer.render(scene, camera);
       }
     };
-    tick();
+    const poke = () => {
+      if (!frame && !document.hidden && onScreen) loop();
+    };
+    const seen = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      poke();
+    });
+    seen.observe(el);
+    document.addEventListener("visibilitychange", poke);
+    poke();
 
     return () => {
       alive = false;
       cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", poke);
+      seen.disconnect();
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerleave", parkPointer);
       observer.disconnect();
       materials.forEach((material) => material.dispose());
+      wall.geometry.dispose();
+      wallMaterial.dispose();
+      courtTexture?.dispose();
       star?.geometry.dispose();
       composer?.dispose();
       renderer.dispose();
       canvas.remove();
     };
-  }, [src, placement, showStar, palette, figureScale, growDown, analog, sway, transparentField]);
+  }, [src, placement, showStar, palette, figureScale, growDown, analog, sway, transparentField, pointerReveal, court]);
 
   const horizonClass = [
     styles.horizon,

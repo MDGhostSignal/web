@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import styles from "./page.module.css";
+import { renderBudget } from "./renderBudget";
 
 /** Film grain that reshuffles in place. The layer itself does not move. */
 export function PageGrain() {
@@ -12,6 +13,7 @@ export function PageGrain() {
     const node = turbulence.current;
     if (!node) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (renderBudget().low) return;
     const timer = window.setInterval(() => {
       node.setAttribute("seed", String((Math.random() * 1000) | 0));
     }, 180);

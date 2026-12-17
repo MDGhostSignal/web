@@ -5,12 +5,15 @@ import type { ArchetypeCode } from "@/lib/xq/constants";
 import { useHeroFigure } from "./HeroFigure";
 import { ReformerBackdrop } from "./ReformerBackdrop";
 
-/** Field body, Mark light. Same treatment as the mesh trial. */
+/**
+ * Figure and field are the same black. Nothing holds the statue out of
+ * the dark until the pointer reaches it. Mark stays the light color.
+ */
 const XQ_PALETTE = {
-  field: "#25262C",
-  figure: "#25262C",
+  field: "#08090c",
+  figure: "#08090c",
   light: "#BDBDBD",
-  lightIntensity: 28,
+  lightIntensity: 46,
 };
 
 const MESH: Record<ArchetypeCode, string> = {
@@ -36,6 +39,8 @@ export function PreviewHero() {
       sway
       flush
       transparentField
+      pointerReveal
+      court="/images/xq-preview/hero-court.jpg"
       palette={XQ_PALETTE}
     />
   );
