@@ -9,6 +9,7 @@ import xq from "@/app/experimental/xq/xq.module.css";
 import { CloudWash } from "./CloudWash";
 import { NotifyForm } from "./NotifyForm";
 import { PageGrain } from "./PageGrain";
+import { HeroType } from "./HeroType";
 import { PreviewHero } from "./PreviewHero";
 import { HeroFigureProvider } from "./HeroFigure";
 import { PreviewMap } from "./PreviewMap";
@@ -37,7 +38,7 @@ export default function XqPreviewPage() {
         <PreviewHero />
         <Container className={`${xq.bandCopy} ${styles.heroCopy}`}>
           <p className={xq.kicker}>GHOSTSignal · XQ</p>
-          <h1 className={xq.h1}>{XQ_LANDING.headline}</h1>
+          <HeroType className={xq.h1} text={XQ_LANDING.headline} />
           <p className={styles.teaserMark}>Coming soon</p>
           <p className={`${xq.lede} ${styles.phoneCopy}`}>
             One analysis in two parts.
@@ -58,9 +59,7 @@ export default function XqPreviewPage() {
           <div className={`${xq.bandCopy} ${styles.pairingAnchor}`}>
             <p className={xq.kicker}>Creators and brands</p>
             <h2 className={xq.h2}>
-              The world is made,
-              <br />
-              in the pairing
+              The World is made by partnering well
             </h2>
             <p className={`${xq.body} ${styles.phoneCopy}`}>
               A brand and a creator can share an audience and still miss each other entirely.

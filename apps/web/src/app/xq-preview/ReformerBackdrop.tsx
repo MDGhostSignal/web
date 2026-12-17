@@ -97,7 +97,7 @@ const AnalogShader = {
       vec3 gold = vec3(0.86, 0.70, 0.38);
       vec3 deepGold = vec3(0.42, 0.28, 0.08);
       vec3 fringe = mix(deepGold, gold, lean * 0.5 + 0.5);
-      float mask = split * smoothstep(0.2, 0.85, baseTex.a) * 0.55;
+      float mask = split * smoothstep(0.2, 0.85, baseTex.a) * 0.275;
       vec3 color = mix(base, fringe, mask);
       float fine = grain(vUv * uResolution * 0.55, uTime);
       float clump = grain(floor(vUv * uResolution / 3.0), uTime * 0.37);
@@ -120,6 +120,7 @@ export function ReformerBackdrop({
   growDown = false,
   analog = false,
   sway = false,
+  spinStar = true,
   transparentField = false,
   pointerReveal = false,
   court,
@@ -139,6 +140,8 @@ export function ReformerBackdrop({
   analog?: boolean;
   /** Slow yaw, 20 degrees each way around the figure's vertical center. */
   sway?: boolean;
+  /** Turn the star. The preview hero leaves this off. */
+  spinStar?: boolean;
   /** Leave the field clear so a layer behind the figure can show through. */
   transparentField?: boolean;
   /** No standing light on the figure. The pointer is what makes it visible. */
@@ -282,7 +285,15 @@ export function ReformerBackdrop({
       color: figure,
       roughness: 0.84,
       metalness: 0.02,
+      transparent: true,
+      opacity: 0,
     });
+    let bodyReady = false;
+    let revealAt = 0;
+    const beginFade = () => {
+      if (revealAt) return;
+      revealAt = performance.now();
+    };
     const star = new THREE.Group();
     let starReady = false;
     if (showStar) pivot.add(star);
@@ -326,6 +337,8 @@ export function ReformerBackdrop({
         root.updateWorldMatrix(true, true);
         if (showStar && starReady) placeStar(root);
       }
+      bodyReady = true;
+      if (!showStar || starReady) beginFade();
     });
     const placeStar = (root: THREE.Object3D) => {
       const hand = highestOuterPoint(root);
@@ -360,6 +373,7 @@ export function ReformerBackdrop({
         starReady = true;
         const figure = pivot.children.find((child) => child !== star);
         if (figure) placeStar(figure);
+        if (bodyReady) beginFade();
       });
     }
 
@@ -367,7 +381,8 @@ export function ReformerBackdrop({
       const compact =
         placement !== "center" && window.matchMedia("(max-width: 760px)").matches;
       pivot.position.x = placement === "center" ? 0 : compact ? 0.15 : 1.45;
-      pivot.position.y = compact ? -0.42 : 0.02;
+      pivot.position.y =
+        placement === "center" && figureScale > 1 ? -0.72 : compact ? -0.42 : 0.02;
       camera.position.z = compact ? 2.55 : 3.35;
       camera.lookAt(placement === "center" ? 0 : compact ? 0.1 : 0.9, compact ? 0.12 : 0.05, 0);
     };
@@ -419,7 +434,12 @@ export function ReformerBackdrop({
       }
       frame = requestAnimationFrame(loop);
       const delta = Math.min(clock.getDelta(), 0.05);
-      if (star && !reducedMotion) star.rotation.z += delta * 0.045;
+      if (revealAt) {
+        const t = Math.min(1, (performance.now() - revealAt) / 2600);
+        const eased = t * t * (3 - 2 * t);
+        stone.opacity = reducedMotion ? 1 : eased;
+      }
+      if (star && spinStar && !reducedMotion) star.rotation.z += delta * 0.045;
       if (sway && !reducedMotion) {
         // 36 seconds for a full pass: +20°, through center, −20°, and back.
         const cycle = clock.elapsedTime * ((Math.PI * 2) / 36);
@@ -466,7 +486,7 @@ export function ReformerBackdrop({
       renderer.dispose();
       canvas.remove();
     };
-  }, [src, placement, showStar, palette, figureScale, growDown, analog, sway, transparentField, pointerReveal, court]);
+  }, [src, placement, showStar, palette, figureScale, growDown, analog, sway, spinStar, transparentField, pointerReveal, court]);
 
   const horizonClass = [
     styles.horizon,

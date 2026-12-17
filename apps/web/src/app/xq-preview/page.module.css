@@ -97,6 +97,41 @@
 }
 
 /* Status chip, not a section heading. Sits under the hero title so the page reads as a preview. */
+.heroTypeHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  /* stylelint-disable-next-line declaration-property-unit-disallowed-list -- screen-reader offset, paired with the clip below. */
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.heroCaret {
+  display: inline-block;
+  width: 0.07em;
+  height: 0.78em;
+  margin-left: 0.08em;
+  background: currentcolor;
+  vertical-align: -0.06em;
+  animation: heroCaretBlink 1s steps(1, end) infinite;
+}
+
+@keyframes heroCaretBlink {
+  0%,
+  48% {
+    opacity: 1;
+  }
+
+  49%,
+  100% {
+    opacity: 0;
+  }
+}
+
 .teaserMark {
   margin: 0;
   padding: calc(var(--gs-n-6) * var(--gs-px)) calc(var(--gs-n-14) * var(--gs-px));

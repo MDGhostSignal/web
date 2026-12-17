@@ -42,6 +42,18 @@ The flat equal-point star is gone. Meshy 7.5 built `architect-star-meshy.glb` fr
 
 `/xq-preview` returned 500 because `what-is-this/page.module.css` had bare `:global()` selectors. `.valuesBinaryRoot` and `.harmonyOrbsRoot` are module classes now, and the two components use them. The preview returned 200 after that.
 
+## Preview after the star
+
+The preview statue does not sway. The star still spins in place. The gold fringe is half as strong (`0.275`). The pairing headline is “The World is made by partnering well.” The statue fades in over 2.6 seconds after it is placed. The landing headline types on, one character at a time, with a caret, in the same manner as the Blackwave hero.
+
+The mesh trial page is restored only on the local dev server. It is not in this commit.
+
+## Thursday meeting
+
+Two hours on the next phase and the operating drafts. Full note: `docs/MEETING_2026-12-17.md`.
+
+Brand outreach is the near-term priority. XQ and Studio continue beside it. Jack’s six-month roles draft is a discussion starter, not the structure. Eighty brands a month was an illustration, not a quota and not a date. XQ visuals were encouraged. Scoring and some site copy stay open. No rollout and no final ownership. Next conversation is December 21, using both drafts and the Flow doc’s reflection questions. No review deadline. Enneagram results go to Jeremy by email, no deadline. Jack will try to share the BBC documentary Why Beauty Matters.
+
 ## Left out
 
 Untracked preview videos, proposal media, verify scripts, `production/`, `FutureType.tsx`, and the older statue stills were not part of this pass.

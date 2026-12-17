@@ -36,7 +36,6 @@ export function PreviewHero() {
       figureScale={code === "X-S-L" ? 1.2 : 1}
       growDown={code === "X-S-L"}
       analog
-      sway
       flush
       transparentField
       pointerReveal
